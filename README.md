@@ -34,12 +34,12 @@ By the end of the workshop, you will have built the following:
 
 Complete the labs in order. Each one builds on the previous lab.
 
-1. [**Deploy the Hub VNet and FortiGate HA**](az-102-lab1/README.md): Build the security hub and bring up the Active-Passive cluster
-2. [**Build the Spoke VNets and Peer Them to the Hub**](az-102-lab2/README.md): Create the frontend, backend and database networks and their VMs
-3. [**Route Spoke Traffic Through FortiGate with UDRs**](az-102-lab3/README.md): Make FortiGate the next hop for every spoke
-4. [**Configure Security Policies**](az-102-lab4/README.md): Allow, inspect and log north-south and east-west traffic
-5. [**Monitor Traffic and Test HA Failover**](az-102-lab5/README.md): Watch traffic in FortiView, then fail over the cluster
-6. [**Clean-Up**](az-102-lab5/README.md#clean-up): Delete every resource so nothing keeps billing
+- Lab 1. [**Deploy the Hub VNet and FortiGate HA**](az-102-lab1/README.md): Build the security hub and bring up the Active-Passive cluster
+- Lab 2. [**Build the Spoke VNets and Peer Them to the Hub**](az-102-lab2/README.md): Create the frontend, backend and database networks and their VMs
+- Lab 3. [**Route Spoke Traffic Through FortiGate with UDRs**](az-102-lab3/README.md): Make FortiGate the next hop for every spoke
+- Lab 4. [**Configure Security Policies**](az-102-lab4/README.md): Allow, inspect and log north-south and east-west traffic
+- Lab 5. [**Monitor Traffic and Test HA Failover**](az-102-lab5/README.md): Watch traffic in FortiView, then fail over the cluster
+- Lab 5. [**Clean-Up**](az-102-lab5/README.md#clean-up): Delete every resource so nothing keeps billing
 
 ## What You Need
 
