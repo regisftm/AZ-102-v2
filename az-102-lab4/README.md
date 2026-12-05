@@ -217,10 +217,10 @@ A firewall policy tells FortiGate which traffic to accept, from which interface 
 <details>
 <summary><b>What happens to a packet from a spoke to the Internet</b></summary>
 
-1. `redwood-az102-vm-frontend-1` (`10.101.1.4`) sends a packet to a public address. Its UDR sends it to the ILB at `10.100.2.4`.
+1. `rw-az102-vm-frontend-1` (`10.101.1.4`) sends a packet to a public address. Its UDR sends it to the ILB at `10.100.2.4`.
 2. The ILB forwards it to the primary FortiGate's `port2`.
 3. `internet_access` matches. FortiGate replaces the source `10.101.1.4` with its `port1` address and sends the packet out of `port1`.
-4. The External Load Balancer's outbound rule (`Outbound`) translates the `port1` address to the load balancer's public IP, `redwood-az102-fgt-pip`. Internet servers see that address, not FortiGate's.
+4. The External Load Balancer's outbound rule (`Outbound`) translates the `port1` address to the load balancer's public IP, `rw-az102-fgt-pip`. Internet servers see that address, not FortiGate's.
 5. The reply returns to `port1`. FortiGate matches it to the session, restores the destination `10.101.1.4`, and sends it out of `port2` to `10.100.2.1`, using the static route from Step 3.
 </details>
 
@@ -231,7 +231,7 @@ A firewall policy tells FortiGate which traffic to accept, from which interface 
 A policy can look right and still fail, for example because of a missing route or a wrong source address. Testing from a VM in each spoke proves that all three tiers can reach the Internet through FortiGate. You use the serial console for the frontend, and SSH from FortiGate for the other spokes, because the VMs have no public IP. If a spoke fails here, its tier can't download updates or reach external services.
 
 1. **Test from the first frontend VM:**
-   - Open the serial console of `redwood-az102-vm-frontend-1` and sign in as `azureuser`.
+   - Open the serial console of `rw-az102-vm-frontend-1` and sign in as `azureuser`.
    - Repeat the query that failed in Lab 3, then fetch a web page:
 
      ```bash
@@ -294,7 +294,7 @@ FortiGate's forward traffic log records every session that passes through it and
    - Find the policy name, the sent and received bytes, the application, and the source NAT address. <!-- TODO: verify the field names in the log details pane -->
 
 4. **Optional: look for DNS queries:**
-   - On `redwood-az102-vm-frontend-1`, run `dig www.fortinet.com`, then filter the log on destination port `53`. The query isn't there.
+   - On `rw-az102-vm-frontend-1`, run `dig www.fortinet.com`, then filter the log on destination port `53`. The query isn't there.
    - Run `dig @8.8.8.8 www.fortinet.com` and filter again. This query appears, with destination `8.8.8.8` and policy `internet_access`.
 
 **Check:**
@@ -384,11 +384,11 @@ Micro-segmentation means inspecting traffic between VMs in the same network, not
 > Create the policy before the route. Once the route exists, traffic between the frontend VMs goes through FortiGate, and without this policy FortiGate drops it.
 
 2. **Add the intra-VNet route in Azure:**
-   - In the portal, open `redwood-az102-rt-frontend` and choose **Settings → Routes → + Add**.
+   - In the portal, open `rw-az102-rt-frontend` and choose **Settings → Routes → + Add**.
 
      | Parameter | Value |
      | --- | --- |
-     | Route name | `redwood-az102-route-frontend-intra` |
+     | Route name | `rw-az102-route-frontend-intra` |
      | Destination type | **IP Addresses** |
      | Destination IP addresses/CIDR ranges | `10.101.1.0/24` |
      | Next hop type | **Virtual appliance** |
@@ -400,7 +400,7 @@ Micro-segmentation means inspecting traffic between VMs in the same network, not
    <!-- TODO: verify retake screenshot: shows the old names Redwood-Frontend-RT, Frontend-to-Frontend and Default-to-FortiGate -->
 
 3. **Test it:**
-   - From the serial console of `redwood-az102-vm-frontend-1`, run:
+   - From the serial console of `rw-az102-vm-frontend-1`, run:
 
      ```bash
      ping -c 3 10.101.1.5
@@ -410,7 +410,7 @@ Micro-segmentation means inspecting traffic between VMs in the same network, not
 
 **Check:**
 
-- [x] `redwood-az102-rt-frontend` has two routes: `0.0.0.0/0` and `10.101.1.0/24`, both to `10.100.2.4`.
+- [x] `rw-az102-rt-frontend` has two routes: `0.0.0.0/0` and `10.101.1.0/24`, both to `10.100.2.4`.
 - [x] **Log & Report → Forward Traffic** shows sessions from `10.101.1.4` to `10.101.1.5` with policy `frontend_intra_vnet`.
 
 <details>
@@ -427,8 +427,8 @@ Micro-segmentation means inspecting traffic between VMs in the same network, not
 A connectivity matrix tests every path between the VMs and compares the result with the intended policy. It proves two things: the allowed paths work, and the forbidden ones don't. Four tests should **fail**: frontend → database and database → frontend, in both frontend VMs. That is Redwood's rule, enforced by the implicit deny. An unexpected success means a policy is too broad. An unexpected failure means a policy, a route or a peering setting is missing.
 
 1. **Test from the frontend VMs:**
-   - From the serial console of `redwood-az102-vm-frontend-1`, ping the addresses in the table.
-   - For `redwood-az102-vm-frontend-2`, connect from the FortiGate CLI with `execute ssh azureuser@10.101.1.5` and repeat.
+   - From the serial console of `rw-az102-vm-frontend-1`, ping the addresses in the table.
+   - For `rw-az102-vm-frontend-2`, connect from the FortiGate CLI with `execute ssh azureuser@10.101.1.5` and repeat.
 
 2. **Test from the backend and database VMs:**
    - From the FortiGate CLI, connect with `execute ssh azureuser@10.102.1.4`, run the backend tests, and `exit`. Repeat with `10.103.1.4`.
@@ -502,7 +502,7 @@ Before moving to Lab 5, confirm:
 | --- | --- |
 | A spoke VM still can't reach the Internet | Check that `internet_access` is enabled, uses `ALL-SPOKES` as source, and has NAT on (Step 4). Check the static routes (Step 3) and the spoke's route table (Lab 3, Step 2). |
 | `Named Address` doesn't list an address object | Enable **Routing configuration** on the address object (Step 1). |
-| Internet works, but no spoke can reach another | Check that the spoke-side **receive forwarded traffic** option ("Allow '<spoke VNet>' to receive forwarded traffic from 'redwood-az102-vnet-hub'") is selected on each peering (Lab 2, Step 6). Check the east-west policies use `port2` → `port2` (Step 7). |
+| Internet works, but no spoke can reach another | Check that the spoke-side **receive forwarded traffic** option ("Allow '<spoke VNet>' to receive forwarded traffic from 'rw-az102-vnet-hub'") is selected on each peering (Lab 2, Step 6). Check the east-west policies use `port2` → `port2` (Step 7). |
 | Frontend → database succeeds | A policy is too broad, for example `ALL-SPOKES` as both source and destination. Remove it (Step 7). |
 | East-west logs show a FortiGate address as the source | NAT is enabled in that east-west policy. Edit the policy and turn NAT off (Step 7). |
 | The two frontend VMs can't reach each other after Step 8 | The `frontend_intra_vnet` policy is missing or wrong. Create it, or delete the `10.101.1.0/24` route (Step 8). |

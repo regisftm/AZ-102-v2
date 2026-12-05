@@ -13,35 +13,35 @@ In this lab you build the hub that every later lab depends on:
 **Prerequisites:** the Azure subscription, role and quotas, and the two FortiFlex tokens described in [What You Need](../README.md#what-you-need).
 
 ![REFERENCE ARCHITECTURE: HUB VNET WITH FORTIGATE A AND B, ELB AND ILB](images/reference-architecture-lab1.png)
-<!-- TODO: verify retake screenshot: diagram shows 4 NICs per FortiGate, the HAMgmt subnet with the management public IPs, and the old resource names; it should show 3 NICs, management public IPs on port3 in the HA sync subnet, and redwood-az102 names -->
+<!-- TODO: verify retake screenshot: diagram shows 4 NICs per FortiGate, the HAMgmt subnet with the management public IPs, and the old resource names; it should show 3 NICs, management public IPs on port3 in the HA sync subnet, and rw-az102 names -->
 
 ---
 
 ## Naming
 
-Every resource you create follows the pattern `redwood-az102-<resource>`, all lowercase. The one name that keeps the template's own casing is the availability set, `redwood-az102-AvailabilitySet`. Consistent names make resources easy to find in the portal and easy to recognize during clean-up.
+Every resource you create follows the pattern `rw-az102-<resource>`, all lowercase. The one name that keeps the template's own casing is the availability set, `rw-az102-AvailabilitySet`. Consistent names make resources easy to find in the portal and easy to recognize during clean-up.
 
 | Resource | Names | Lab |
 | --- | --- | --- |
-| Resource groups | `redwood-az102-rg-hub`, `-rg-frontend`, `-rg-backend`, `-rg-database` | 1, 2 |
-| Virtual networks | `redwood-az102-vnet-hub`, `-vnet-frontend`, `-vnet-backend`, `-vnet-database` | 1, 2 |
-| Hub subnets | `redwood-az102-subnet-external`, `-subnet-internal`, `-subnet-hasync`, `-subnet-protected` | 1 |
-| Spoke subnets | `redwood-az102-subnet-frontend`, `-subnet-backend`, `-subnet-database` | 2 |
-| Spoke VMs | `redwood-az102-vm-frontend-1`, `-vm-frontend-2`, `-vm-backend`, `-vm-database` | 2 |
+| Resource groups | `rw-az102-rg-hub`, `-rg-frontend`, `-rg-backend`, `-rg-database` | 1, 2 |
+| Virtual networks | `rw-az102-vnet-hub`, `-vnet-frontend`, `-vnet-backend`, `-vnet-database` | 1, 2 |
+| Hub subnets | `rw-az102-subnet-external`, `-subnet-internal`, `-subnet-hasync`, `-subnet-protected` | 1 |
+| Spoke subnets | `rw-az102-subnet-frontend`, `-subnet-backend`, `-subnet-database` | 2 |
+| Spoke VMs | `rw-az102-vm-frontend-1`, `-vm-frontend-2`, `-vm-backend`, `-vm-database` | 2 |
 | VNet peerings | `hub-to-frontend` / `frontend-to-hub`, `hub-to-backend` / `backend-to-hub`, `hub-to-database` / `database-to-hub` | 2 |
-| Route tables | `redwood-az102-rt-frontend`, `-rt-backend`, `-rt-database` | 3 |
-| Routes | `redwood-az102-route-default`, `redwood-az102-route-frontend-intra` (optional) | 3, 4 |
+| Route tables | `rw-az102-rt-frontend`, `-rt-backend`, `-rt-database` | 3 |
+| Routes | `rw-az102-route-default`, `rw-az102-route-frontend-intra` (optional) | 3, 4 |
 
 Peerings are the one exception to the prefix. A peering connects two VNets so that resources in each can reach the other by private IP. It isn't a resource of its own: it is a setting inside a VNet, always shown under that VNet's **Peerings** page, so a short name that says which way it points is enough.
 
-The FortiGate Marketplace template names the resources it creates from a **FortiGate Name Prefix** of at most 15 characters. You enter `redwood-az102`, so the template's resources follow the same pattern:
+The FortiGate Marketplace template names the resources it creates from a **FortiGate Name Prefix** of at most 15 characters. You enter `rw-az102`, so the template's resources follow the same pattern:
 
 | Template resource | Name |
 | --- | --- |
-| FortiGate VMs | `redwood-az102-fgt-a`, `redwood-az102-fgt-b` |
-| Load balancers | `redwood-az102-externalloadbalancer`, `redwood-az102-internalloadbalancer` |
-| Public IPs | `redwood-az102-fgt-pip` (External Load Balancer), `redwood-az102-fgt-a-mgmt-pip`, `redwood-az102-fgt-b-mgmt-pip` |
-| Availability set | `redwood-az102-AvailabilitySet` (the template's own casing) |
+| FortiGate VMs | `rw-az102-fgt-a`, `rw-az102-fgt-b` |
+| Load balancers | `rw-az102-externalloadbalancer`, `rw-az102-internalloadbalancer` |
+| Public IPs | `rw-az102-fgt-pip` (External Load Balancer), `rw-az102-fgt-a-mgmt-pip`, `rw-az102-fgt-b-mgmt-pip` |
+| Availability set | `rw-az102-AvailabilitySet` (the template's own casing) |
 
 This workshop doesn't use tags. Each tier gets its own resource group, which keeps the resources apart and lets clean-up delete them group by group. Real deployments usually add tags such as `Environment` and `Owner` for cost allocation.
 
@@ -66,7 +66,7 @@ A resource group is a container that holds related Azure resources and lets you 
    | --- | --- |
    | **Project details** | |
    | Subscription | Your workshop subscription |
-   | Resource group name | `redwood-az102-rg-hub` |
+   | Resource group name | `rw-az102-rg-hub` |
    | **Resource details** | |
    | Region | **(Canada) Canada Central** |
 
@@ -78,7 +78,7 @@ A resource group is a container that holds related Azure resources and lets you 
 
 **Check:**
 
-- [x] `redwood-az102-rg-hub` appears in the **Resource groups** list.
+- [x] `rw-az102-rg-hub` appears in the **Resource groups** list.
 - [x] Its **Location** column shows **Canada Central**.
 
 ---
@@ -97,9 +97,9 @@ A virtual network (VNet) is Redwood's private network in Azure. The hub VNet hol
    | --- | --- |
    | **Project details** | |
    | Subscription | Your workshop subscription |
-   | Resource group | `redwood-az102-rg-hub` |
+   | Resource group | `rw-az102-rg-hub` |
    | **Instance details** | |
-   | Virtual network name | `redwood-az102-vnet-hub` |
+   | Virtual network name | `rw-az102-vnet-hub` |
    | Region | **(Canada) Canada Central** |
 
    - Choose **Next**. On the **Security** tab, leave every option at its default and choose **Next** again.
@@ -114,10 +114,10 @@ A virtual network (VNet) is Redwood's private network in Azure. The hub VNet hol
 
      | Name | Starting address | Subnet size | Used by |
      | --- | --- | --- | --- |
-     | `redwood-az102-subnet-external` | `10.100.1.0` | **/24 (256 addresses)** | `port1` |
-     | `redwood-az102-subnet-internal` | `10.100.2.0` | **/24 (256 addresses)** | `port2` and the Internal Load Balancer |
-     | `redwood-az102-subnet-hasync` | `10.100.3.0` | **/24 (256 addresses)** | `port3` (HA sync and management) |
-     | `redwood-az102-subnet-protected` | `10.100.4.0` | **/24 (256 addresses)** | Not used in this workshop |
+     | `rw-az102-subnet-external` | `10.100.1.0` | **/24 (256 addresses)** | `port1` |
+     | `rw-az102-subnet-internal` | `10.100.2.0` | **/24 (256 addresses)** | `port2` and the Internal Load Balancer |
+     | `rw-az102-subnet-hasync` | `10.100.3.0` | **/24 (256 addresses)** | `port3` (HA sync and management) |
+     | `rw-az102-subnet-protected` | `10.100.4.0` | **/24 (256 addresses)** | Not used in this workshop |
 
    ![HUB VNET SUBNETS](images/step2.3.png)
    <!-- TODO: verify retake screenshot: shows five subnets (a separate HAMgmt subnet at 10.100.4.0/24 and Protected at 10.100.5.0/24) and the old subnet names -->
@@ -130,7 +130,7 @@ A virtual network (VNet) is Redwood's private network in Azure. The hub VNet hol
 
 **Check:**
 
-- [x] `redwood-az102-vnet-hub` shows **Address space** `10.100.0.0/16`.
+- [x] `rw-az102-vnet-hub` shows **Address space** `10.100.0.0/16`.
 - [x] **Settings → Subnets** lists exactly four subnets: `10.100.1.0/24`, `10.100.2.0/24`, `10.100.3.0/24` and `10.100.4.0/24`.
 
 <details>
@@ -163,7 +163,7 @@ Fortinet publishes an Azure Marketplace template, **Active-Passive HA with ELB/I
    | --- | --- |
    | **Project details** | |
    | Subscription | Your workshop subscription |
-   | Resource group | `redwood-az102-rg-hub` |
+   | Resource group | `rw-az102-rg-hub` |
    | **Instance details** | |
    | Region | **Canada Central** |
    | Fortigate-VM License Type <!-- TODO: verify the on-screen position of this field on the Basics tab --> | **Bring Your Own License or FortiFlex** |
@@ -171,7 +171,7 @@ Fortinet publishes an Azure Marketplace template, **Active-Passive HA with ELB/I
    | FortiGate administrative username | `fortiuser` |
    | FortiGate password | A password you choose |
    | Confirm password | The same password |
-   | FortiGate Name Prefix | `redwood-az102` |
+   | FortiGate Name Prefix | `rw-az102` |
 
    ![FORTIGATE HA BASICS TAB](images/step3.2.png)
    <!-- TODO: verify retake screenshot: shows the prefix Redwood-Hub, the architecture option "Gen2 VM FortiGate 7.6+", and no Fortigate-VM License Type field -->
@@ -184,7 +184,7 @@ Fortinet publishes an Azure Marketplace template, **Active-Passive HA with ELB/I
 **Check:**
 
 - [x] The Basics tab shows no validation errors (no red outline on any field).
-- [x] **FortiGate Name Prefix** shows `redwood-az102` (13 characters).
+- [x] **FortiGate Name Prefix** shows `rw-az102` (8 characters).
 
 ---
 
@@ -244,12 +244,12 @@ The Networking tab tells the template which subnet each FortiGate interface goes
    | Parameter | Value |
    | --- | --- |
    | **Configure Internal Networking** | |
-   | Virtual network | `redwood-az102-vnet-hub` |
-   | External Subnet | `redwood-az102-subnet-external` |
-   | Internal subnet | `redwood-az102-subnet-internal` |
-   | HA Sync subnet | `redwood-az102-subnet-hasync` |
+   | Virtual network | `rw-az102-vnet-hub` |
+   | External Subnet | `rw-az102-subnet-external` |
+   | Internal subnet | `rw-az102-subnet-internal` |
+   | HA Sync subnet | `rw-az102-subnet-hasync` |
    | HA Management subnet | Leave it at its default. An info box says that it won't be used in 3-NIC mode. <!-- TODO: verify whether the field must hold a value in 3-NIC mode --> |
-   | Protected A subnet | `redwood-az102-subnet-protected` |
+   | Protected A subnet | `rw-az102-subnet-protected` |
    | **Accelerated networking** | |
    | Accelerated Networking | **Enabled** |
 
@@ -266,9 +266,9 @@ The Networking tab tells the template which subnet each FortiGate interface goes
 
      | Parameter | Value |
      | --- | --- |
-     | External Load Balancer | `redwood-az102-fgt-pip` |
-     | FortiGate A management | `redwood-az102-fgt-a-mgmt-pip` |
-     | FortiGate B management | `redwood-az102-fgt-b-mgmt-pip` |
+     | External Load Balancer | `rw-az102-fgt-pip` |
+     | FortiGate A management | `rw-az102-fgt-a-mgmt-pip` |
+     | FortiGate B management | `rw-az102-fgt-b-mgmt-pip` |
 
    ![FORTIGATE HA PUBLIC IP TAB](images/step5.2.png)
    <!-- TODO: verify retake screenshot: shows the old public IP names Redwood-Hub-ELB-PIP and Redwood-Hub-FGT-A/B-Mgmt-PIP -->
@@ -283,7 +283,7 @@ The Networking tab tells the template which subnet each FortiGate interface goes
 
 4. **Review and create:**
    - On **Review + create**, wait for **Validation Passed**. <!-- TODO: verify validation banner text -->
-   - Check the summary: resource group `redwood-az102-rg-hub`, region **Canada Central**, size **Standard_D2ls_v7**, version **7.6.9**, and the four subnets above.
+   - Check the summary: resource group `rw-az102-rg-hub`, region **Canada Central**, size **Standard_D2ls_v7**, version **7.6.9**, and the four subnets above.
    - Choose **Create**. The deployment takes 5–10 minutes.
 
 **Check:**
@@ -296,11 +296,11 @@ The Networking tab tells the template which subnet each FortiGate interface goes
 
 | Resource | Name | What it does |
 | --- | --- | --- |
-| Two VMs | `redwood-az102-fgt-a`, `redwood-az102-fgt-b` | FortiGate A (primary, priority 255) and FortiGate B (secondary, priority 1), in one Availability Set |
+| Two VMs | `rw-az102-fgt-a`, `rw-az102-fgt-b` | FortiGate A (primary, priority 255) and FortiGate B (secondary, priority 1), in one Availability Set |
 | Six network interfaces | three per FortiGate | `port1` External, `port2` Internal, `port3` HA sync and management |
-| External Load Balancer | `redwood-az102-externalloadbalancer` | Frontend `redwood-az102-fgt-pip`; backend pool is both `port1` interfaces; rules `PublicLBRule-FE1-http` (TCP 80) and `PublicLBRule-FE1-udp10551`, plus an outbound rule |
-| Internal Load Balancer | `redwood-az102-internalloadbalancer` | Frontend `10.100.2.4`; backend pool is both `port2` interfaces; rule `lbruleFE2all` uses **HA ports** (protocol All, port 0) with floating IP, so it forwards every protocol and port |
-| Three public IPs | `redwood-az102-fgt-pip`, `redwood-az102-fgt-a-mgmt-pip`, `redwood-az102-fgt-b-mgmt-pip` | Inbound traffic through the ELB, and management access to each unit on `port3` |
+| External Load Balancer | `rw-az102-externalloadbalancer` | Frontend `rw-az102-fgt-pip`; backend pool is both `port1` interfaces; rules `PublicLBRule-FE1-http` (TCP 80) and `PublicLBRule-FE1-udp10551`, plus an outbound rule |
+| Internal Load Balancer | `rw-az102-internalloadbalancer` | Frontend `10.100.2.4`; backend pool is both `port2` interfaces; rule `lbruleFE2all` uses **HA ports** (protocol All, port 0) with floating IP, so it forwards every protocol and port |
+| Three public IPs | `rw-az102-fgt-pip`, `rw-az102-fgt-a-mgmt-pip`, `rw-az102-fgt-b-mgmt-pip` | Inbound traffic through the ELB, and management access to each unit on `port3` |
 | Supporting resources | | A network security group, a route table, managed disks, and the serial-console storage account |
 
 Both load balancers use the health probe `lbprobe` (a check each load balancer sends to every FortiGate to see which one answers): **TCP 8008**, every 5 seconds, unhealthy after 2 failures. Only the primary FortiGate answers it, so both load balancers send traffic only to the primary unit.
@@ -315,7 +315,7 @@ The bootstrap configuration sets HA group `AzureHA`, mode Active-Passive, heartb
 Azure can report a deployment as finished before you have checked what it built. Here you confirm that every resource exists and that the Internal Load Balancer got `10.100.2.4`, the next hop every route table in Lab 3 uses. You also record the two management public IPs, which you need to sign in to each FortiGate. If the ILB has a different address, the routes in Lab 3 send traffic nowhere.
 
 1. **Check the deployment:**
-   - Open `redwood-az102-rg-hub` and choose **Settings → Deployments**.
+   - Open `rw-az102-rg-hub` and choose **Settings → Deployments**.
    - Confirm that the `fortinet.fortinet-fortigate-…` deployment shows **Succeeded**.
    - Select it and expand **Deployment details** to see each created resource.
 
@@ -323,26 +323,26 @@ Azure can report a deployment as finished before you have checked what it built.
    <!-- TODO: verify retake screenshot: shows 8 network interfaces and the old resource names -->
 
 2. **Check the hub VNet:**
-   - Open `redwood-az102-vnet-hub` and choose **Settings → Connected devices**.
+   - Open `rw-az102-vnet-hub` and choose **Settings → Connected devices**.
    - Confirm that it lists **6** network interfaces and the Internal Load Balancer.
    - Confirm that the Internal Load Balancer's IP address is `10.100.2.4`.
 
 3. **Record the management IPs:**
-   - Open `redwood-az102-rg-hub` and select each public IP below. Copy its **IP address** from the **Overview** page.
+   - Open `rw-az102-rg-hub` and select each public IP below. Copy its **IP address** from the **Overview** page.
 
      | Public IP resource | Placeholder |
      | --- | --- |
-     | `redwood-az102-fgt-a-mgmt-pip` | `<FGT-A-MGMT-IP>` |
-     | `redwood-az102-fgt-b-mgmt-pip` | `<FGT-B-MGMT-IP>` |
+     | `rw-az102-fgt-a-mgmt-pip` | `<FGT-A-MGMT-IP>` |
+     | `rw-az102-fgt-b-mgmt-pip` | `<FGT-B-MGMT-IP>` |
 
    - Write both addresses down. You'll use `<FGT-A-MGMT-IP>` in every lab to sign in to FortiGate A, and `<FGT-B-MGMT-IP>` in this lab and in Labs 4 and 5 to sign in to FortiGate B.
-   - The third public IP, `redwood-az102-fgt-pip`, belongs to the External Load Balancer. This workshop doesn't publish any service on it, so you don't need to record it.
+   - The third public IP, `rw-az102-fgt-pip`, belongs to the External Load Balancer. This workshop doesn't publish any service on it, so you don't need to record it.
 
 **Check:**
 
 - [x] The deployment shows **Succeeded**.
 - [x] **Connected devices** shows 6 network interfaces and an Internal Load Balancer at `10.100.2.4`.
-- [x] You have recorded `<FGT-A-MGMT-IP>` and `<FGT-B-MGMT-IP>`, and `redwood-az102-fgt-pip` exists with an IP address.
+- [x] You have recorded `<FGT-A-MGMT-IP>` and `<FGT-B-MGMT-IP>`, and `rw-az102-fgt-pip` exists with an IP address.
 
 ---
 
@@ -393,7 +393,7 @@ FortiGate Clustering Protocol (FGCP) is the protocol two FortiGates use to form 
 
 5. **Check the HA settings:**
    - Go to **System → HA**.
-   - Open the `redwood-az102-fgt-a` entry and confirm the settings below. Don't change anything; choose **Cancel**.
+   - Open the `rw-az102-fgt-a` entry and confirm the settings below. Don't change anything; choose **Cancel**.
 
      | Setting | Expected value |
      | --- | --- |
@@ -409,7 +409,7 @@ FortiGate Clustering Protocol (FGCP) is the protocol two FortiGates use to form 
 **Check:**
 
 - [x] **Firmware** starts with **v7.6.9**, the VM licence shows as valid, and the top bar shows **HA: Primary**. <!-- TODO: verify recheck on 7.6.9 (confirmed on 7.6.4) -->
-- [x] **HA Status** shows **Active-Passive** with `redwood-az102-fgt-a` as **Primary** and `redwood-az102-fgt-b` as **Secondary**.
+- [x] **HA Status** shows **Active-Passive** with `rw-az102-fgt-a` as **Primary** and `rw-az102-fgt-b` as **Secondary**.
 - [x] **Network → Interfaces** lists `port1`, `port2` and `port3` only.
 
 ---
@@ -447,7 +447,7 @@ FortiGate B is the secondary unit: it processes no traffic, but it holds a copy 
 A health probe is a check that a load balancer sends to each backend to decide which ones may receive traffic. Both load balancers probe **TCP 8008** on each FortiGate, and only the primary answers. That is how Azure follows the cluster: when FortiGate B becomes primary in Lab 5, it starts answering and traffic moves to it. If both units showed as unhealthy here, the ELB and ILB would drop all traffic, and nothing in Labs 3–5 would get through.
 
 1. **Open the External Load Balancer's insights:**
-   - Open `redwood-az102-rg-hub` and select `redwood-az102-externalloadbalancer`.
+   - Open `rw-az102-rg-hub` and select `rw-az102-externalloadbalancer`.
    - Choose **Monitoring → Insights**.
    - In the diagram, select each FortiGate to see its health status.
 
@@ -455,12 +455,12 @@ A health probe is a check that a load balancer sends to each backend to decide w
    <!-- TODO: verify retake screenshot: shows the old names Redwood-Hub-externalloadbalancer and Redwood-Hub-FGT-A/B -->
 
 2. **Repeat for the Internal Load Balancer:**
-   - Open `redwood-az102-internalloadbalancer` and choose **Monitoring → Insights**.
+   - Open `rw-az102-internalloadbalancer` and choose **Monitoring → Insights**.
 
 **Check:**
 
-- [x] In both load balancers, `redwood-az102-fgt-a` shows as healthy (green tick).
-- [x] In both load balancers, `redwood-az102-fgt-b` shows as unhealthy (red cross). This is expected: the secondary unit doesn't answer the probe.
+- [x] In both load balancers, `rw-az102-fgt-a` shows as healthy (green tick).
+- [x] In both load balancers, `rw-az102-fgt-b` shows as unhealthy (red cross). This is expected: the secondary unit doesn't answer the probe.
 
 <details>
 <summary><b>How traffic will flow through the cluster</b></summary>
@@ -496,8 +496,8 @@ You measure the total failover time in Lab 5. <!-- TODO: verify failover time on
 
 Before moving to Lab 2, confirm:
 
-- [ ] `redwood-az102-vnet-hub` (`10.100.0.0/16`) has four subnets: `10.100.1.0/24`, `10.100.2.0/24`, `10.100.3.0/24` and `10.100.4.0/24`, in **Canada Central**
-- [ ] The Internal Load Balancer `redwood-az102-internalloadbalancer` has the frontend IP `10.100.2.4`
+- [ ] `rw-az102-vnet-hub` (`10.100.0.0/16`) has four subnets: `10.100.1.0/24`, `10.100.2.0/24`, `10.100.3.0/24` and `10.100.4.0/24`, in **Canada Central**
+- [ ] The Internal Load Balancer `rw-az102-internalloadbalancer` has the frontend IP `10.100.2.4`
 - [ ] You can sign in to both FortiGates, which run FortiOS **7.6.9** with three ports each and a valid VM licence
 - [ ] **HA Status** shows **Active-Passive**, with FortiGate A as **Primary** and FortiGate B as **Secondary**
 - [ ] Configuration made on FortiGate A appears on FortiGate B
@@ -508,12 +508,12 @@ Before moving to Lab 2, confirm:
 | Issue | Solution |
 | --- | --- |
 | The **Size** list doesn't offer `Standard_D2ls_v7`, or validation reports a quota error | Check the Dlsv7 vCPU quota in Canada Central ([What You Need](../README.md#what-you-need)) and request an increase. |
-| A FortiGate never becomes reachable, and its serial console shows **Missing driver for network device** | The VM uses the MANA adapter but can't use it. Delete `redwood-az102-rg-hub` and repeat this lab with version **7.6.9** and **Accelerated Networking** **Enabled** (Steps 4 and 5). Open the serial console from the VM's **Help → Serial console**. |
-| The browser can't reach `https://<FGT-A-MGMT-IP>` | Wait 3–5 minutes after the deployment for FortiOS to finish booting. Confirm that you used the management IP from `redwood-az102-fgt-a-mgmt-pip`, not the load balancer's `redwood-az102-fgt-pip` (Step 6). |
+| A FortiGate never becomes reachable, and its serial console shows **Missing driver for network device** | The VM uses the MANA adapter but can't use it. Delete `rw-az102-rg-hub` and repeat this lab with version **7.6.9** and **Accelerated Networking** **Enabled** (Steps 4 and 5). Open the serial console from the VM's **Help → Serial console**. |
+| The browser can't reach `https://<FGT-A-MGMT-IP>` | Wait 3–5 minutes after the deployment for FortiOS to finish booting. Confirm that you used the management IP from `rw-az102-fgt-a-mgmt-pip`, not the load balancer's `rw-az102-fgt-pip` (Step 6). |
 | **HA Status** shows only one member or **Standalone**, or a setting changed on FortiGate A doesn't appear on FortiGate B | Wait 5 minutes and refresh. Confirm that both VMs are **Running**, that both `port3` interfaces have addresses in `10.100.3.0/24`, and that both units run the same firmware. Make changes only on the primary (Steps 7 and 8). |
 | A FortiGate shows an invalid or missing VM licence | The FortiFlex token was invalid, already used by another VM, or entered for both units. FortiCare error 57 means the token is invalid; error 58 means it is already used. Ask your instructor for a new or reactivated token, then apply it from the FortiGate CLI with `execute vm-license <token>`. The FortiGate reboots to apply the licence; if it's the primary, the cluster fails over (Steps 4, 7 and 8). <!-- TODO: verify on 7.6.9 --> |
 | Both FortiGates show as unhealthy in the load balancer insights | Confirm that `port1` and `port2` have **Probe Response** in their administrative access (Step 7), and that the cluster has a primary. |
-| The Internal Load Balancer's IP isn't `10.100.2.4` | The template takes the address from the internal subnet's range. Check that `redwood-az102-subnet-internal` is `10.100.2.0/24` and was mapped to **Internal subnet**. If not, delete `redwood-az102-rg-hub` and repeat this lab (Steps 2 and 5). |
+| The Internal Load Balancer's IP isn't `10.100.2.4` | The template takes the address from the internal subnet's range. Check that `rw-az102-subnet-internal` is `10.100.2.0/24` and was mapped to **Internal subnet**. If not, delete `rw-az102-rg-hub` and repeat this lab (Steps 2 and 5). |
 
 On either FortiGate, open the CLI console (the **>_** icon in the top bar) and run this command to see the cluster state:
 

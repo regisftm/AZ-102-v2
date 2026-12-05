@@ -35,10 +35,10 @@ A route table is a list of user-defined routes (UDRs) that you attach to one or 
    | --- | --- |
    | **Project details** | |
    | Subscription | Your workshop subscription |
-   | Resource group | `redwood-az102-rg-frontend` |
+   | Resource group | `rw-az102-rg-frontend` |
    | **Instance details** | |
    | Region | **Canada Central** |
-   | Name | `redwood-az102-rt-frontend` |
+   | Name | `rw-az102-rt-frontend` |
    | Propagate gateway routes | **No** |
 
    ![ROUTE TABLE BASICS](images/step1.2.png)
@@ -49,7 +49,7 @@ A route table is a list of user-defined routes (UDRs) that you attach to one or 
 
 **Check:**
 
-- [x] `redwood-az102-rt-frontend` appears in `redwood-az102-rg-frontend`, in **Canada Central**.
+- [x] `rw-az102-rt-frontend` appears in `rw-az102-rg-frontend`, in **Canada Central**.
 - [x] Its **Settings → Routes** and **Settings → Subnets** pages are both empty.
 
 <details>
@@ -65,14 +65,14 @@ Gateway route propagation lets a VPN or ExpressRoute gateway add its routes to t
 The default route, `0.0.0.0/0`, matches every destination that no more specific route covers. Its next hop is the Internal Load Balancer at `10.100.2.4`, not a FortiGate interface. The ILB always forwards to whichever FortiGate is primary, so the route keeps working after a failover in Lab 5 without any change. A next hop of type **Virtual appliance** tells Azure to hand the packet to that IP address. A typo here sends all of the spoke's traffic to an address that doesn't answer.
 
 1. **Open the routes:**
-   - Open `redwood-az102-rt-frontend` and choose **Settings → Routes**.
+   - Open `rw-az102-rt-frontend` and choose **Settings → Routes**.
    - Choose **+ Add**.
 
 2. **Fill in the Add route pane:**
 
    | Parameter | Value |
    | --- | --- |
-   | Route name | `redwood-az102-route-default` |
+   | Route name | `rw-az102-route-default` |
    | Destination type | **IP Addresses** |
    | Destination IP addresses/CIDR ranges | `0.0.0.0/0` |
    | Next hop type | **Virtual appliance** |
@@ -91,7 +91,7 @@ The default route, `0.0.0.0/0`, matches every destination that no more specific 
 
 **Check:**
 
-- [x] **Settings → Routes** lists `redwood-az102-route-default` with **Address prefix** `0.0.0.0/0`, **Next hop type** **Virtual appliance** and next hop `10.100.2.4`.
+- [x] **Settings → Routes** lists `rw-az102-route-default` with **Address prefix** `0.0.0.0/0`, **Next hop type** **Virtual appliance** and next hop `10.100.2.4`.
 - [x] **Settings → Subnets** is still empty: the route doesn't apply to any VM yet.
 
 ---
@@ -101,15 +101,15 @@ The default route, `0.0.0.0/0`, matches every destination that no more specific 
 A route table does nothing until it is associated with a subnet. Association is what applies the routes to every VM in that subnet, including VMs you add later. The change takes effect within seconds, without restarting the VMs. From this moment, the frontend VMs send everything outside their own VNet and the hub to FortiGate, and FortiGate drops it until Lab 4 adds routes back to the spokes and policies.
 
 1. **Open the subnets:**
-   - In `redwood-az102-rt-frontend`, choose **Settings → Subnets**.
+   - In `rw-az102-rt-frontend`, choose **Settings → Subnets**.
    - Choose **+ Associate**.
 
 2. **Fill in the Associate subnet pane:**
 
    | Parameter | Value |
    | --- | --- |
-   | Virtual network | `redwood-az102-vnet-frontend (redwood-az102-rg-frontend)` |
-   | Subnet | `redwood-az102-subnet-frontend` |
+   | Virtual network | `rw-az102-vnet-frontend (rw-az102-rg-frontend)` |
+   | Subnet | `rw-az102-subnet-frontend` |
 
    - Choose **OK**.
 
@@ -118,8 +118,8 @@ A route table does nothing until it is associated with a subnet. Association is 
 
 **Check:**
 
-- [x] **Settings → Subnets** lists `redwood-az102-subnet-frontend` with **Address range** `10.101.1.0/24`.
-- [x] In `redwood-az102-vnet-frontend`, **Settings → Subnets** shows `redwood-az102-rt-frontend` as the subnet's route table. <!-- TODO: verify the route table column label in the VNet's Subnets list -->
+- [x] **Settings → Subnets** lists `rw-az102-subnet-frontend` with **Address range** `10.101.1.0/24`.
+- [x] In `rw-az102-vnet-frontend`, **Settings → Subnets** shows `rw-az102-rt-frontend` as the subnet's route table. <!-- TODO: verify the route table column label in the VNet's Subnets list -->
 
 ---
 
@@ -132,23 +132,23 @@ The backend and database spokes need the same default route, each in its own rou
 
      | Resource group | Name |
      | --- | --- |
-     | `redwood-az102-rg-backend` | `redwood-az102-rt-backend` |
-     | `redwood-az102-rg-database` | `redwood-az102-rt-database` |
+     | `rw-az102-rg-backend` | `rw-az102-rt-backend` |
+     | `rw-az102-rg-database` | `rw-az102-rt-database` |
 
 2. **Add the default route to each:**
-   - In each new route table, repeat Step 2 with the same values: `redwood-az102-route-default`, `0.0.0.0/0`, **Virtual appliance**, `10.100.2.4`.
+   - In each new route table, repeat Step 2 with the same values: `rw-az102-route-default`, `0.0.0.0/0`, **Virtual appliance**, `10.100.2.4`.
 
 3. **Associate each route table with its subnet:**
    - Repeat Step 3 with these values:
 
      | Route table | Virtual network | Subnet |
      | --- | --- | --- |
-     | `redwood-az102-rt-backend` | `redwood-az102-vnet-backend` | `redwood-az102-subnet-backend` |
-     | `redwood-az102-rt-database` | `redwood-az102-vnet-database` | `redwood-az102-subnet-database` |
+     | `rw-az102-rt-backend` | `rw-az102-vnet-backend` | `rw-az102-subnet-backend` |
+     | `rw-az102-rt-database` | `rw-az102-vnet-database` | `rw-az102-subnet-database` |
 
 **Check:**
 
-- [x] The **Route tables** list shows three tables: `redwood-az102-rt-frontend`, `-rt-backend` and `-rt-database`, each with **Associated with** showing one subnet. <!-- TODO: verify the column names in the Route tables list -->
+- [x] The **Route tables** list shows three tables: `rw-az102-rt-frontend`, `-rt-backend` and `-rt-database`, each with **Associated with** showing one subnet. <!-- TODO: verify the column names in the Route tables list -->
 - [x] Each table has one route: `0.0.0.0/0` → `10.100.2.4`.
 
 ---
@@ -162,8 +162,8 @@ Every spoke now points its default route at FortiGate. In this part you confirm 
 Effective routes are the routes Azure actually applies to a network interface: your UDRs combined with the system routes. Checking them proves that the association worked and shows which route wins for each destination. Azure picks the route with the longest matching prefix first, so your `0.0.0.0/0` applies only where no more specific route exists. If the user route is missing here, the VM still sends its traffic around FortiGate.
 
 1. **Check the frontend route table's effective routes:**
-   - In `redwood-az102-rt-frontend`, choose **Help → Effective routes**.
-   - In **Subnet**, select `redwood-az102-subnet-frontend`. In **Network interface**, select the interface of `redwood-az102-vm-frontend-1`.
+   - In `rw-az102-rt-frontend`, choose **Help → Effective routes**.
+   - In **Subnet**, select `rw-az102-subnet-frontend`. In **Network interface**, select the interface of `rw-az102-vm-frontend-1`.
    - Confirm that the list includes these routes:
 
      | Source | State | Address Prefixes | Next Hop Type | Next Hop IP Address | User Defined Route Name |
@@ -171,15 +171,15 @@ Effective routes are the routes Azure actually applies to a network interface: y
      | Default | Active | `10.101.0.0/16` | Virtual network | - | - |
      | Default | Active | `10.100.0.0/16` | VNet peering | - | - |
      | Default | **Invalid** | `0.0.0.0/0` | Internet | - | - |
-     | User | **Active** | `0.0.0.0/0` | Virtual appliance | `10.100.2.4` | `redwood-az102-route-default` |
+     | User | **Active** | `0.0.0.0/0` | Virtual appliance | `10.100.2.4` | `rw-az102-route-default` |
 
    ![EFFECTIVE ROUTES OF THE FRONTEND ROUTE TABLE](images/step5.1.png)
    <!-- TODO: verify retake screenshot: shows the old names Redwood-Frontend-RT, Protected, redwood-frontend-vm-2495 and Default-to-FortiGate -->
 
 2. **Check a backend and a database VM:**
-   - Open `redwood-az102-vm-backend` and choose **Networking → Network settings**, then select its network interface.
+   - Open `rw-az102-vm-backend` and choose **Networking → Network settings**, then select its network interface.
    - In the network interface, choose **Help → Effective routes**.
-   - Repeat for `redwood-az102-vm-database`.
+   - Repeat for `rw-az102-vm-database`.
 
    ![EFFECTIVE ROUTES FROM A VM'S NETWORK INTERFACE](images/step5.2.gif)
    <!-- TODO: verify retake screenshot: shows the old VM and route names -->
@@ -214,7 +214,7 @@ So `0.0.0.0/0` catches only what nothing else covers:
 The routes now send spoke traffic to FortiGate, but FortiGate isn't ready for it: it has no route back to the spokes through `port2` and no policy that allows the traffic, and it drops every session that no policy accepts (the implicit deny). So the Internet and the other spokes should **fail** from a spoke VM, this time because FortiGate drops the traffic, not because Azure has no route. Traffic that a more specific system route covers doesn't reach FortiGate, so it keeps working. Seeing both results now makes Lab 4's changes easy to recognize.
 
 1. **Open the serial console of the first frontend VM:**
-   - Open `redwood-az102-vm-frontend-1`, choose **Help → Serial console**, and sign in as `azureuser`.
+   - Open `rw-az102-vm-frontend-1`, choose **Help → Serial console**, and sign in as `azureuser`.
 
 2. **Test the Internet (should fail):**
 
@@ -305,7 +305,7 @@ Without `@1.1.1.1`, Ubuntu sends DNS queries to its local resolver (systemd-reso
 
 Before moving to Lab 4, confirm:
 
-- [ ] `redwood-az102-rt-frontend`, `-rt-backend` and `-rt-database` each contain `0.0.0.0/0` → **Virtual appliance** `10.100.2.4`
+- [ ] `rw-az102-rt-frontend`, `-rt-backend` and `-rt-database` each contain `0.0.0.0/0` → **Virtual appliance** `10.100.2.4`
 - [ ] Each route table is associated with its spoke's subnet
 - [ ] The effective routes of a VM in each spoke show the **User** route as **Active**
 - [ ] From a spoke VM, the Internet and the other spokes fail, and the other frontend VM still replies

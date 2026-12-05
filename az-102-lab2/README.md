@@ -33,7 +33,7 @@ Each application tier gets its own resource group. Keeping the tiers apart makes
    | --- | --- |
    | **Project details** | |
    | Subscription | Your workshop subscription |
-   | Resource group name | `redwood-az102-rg-frontend` |
+   | Resource group name | `rw-az102-rg-frontend` |
    | **Resource details** | |
    | Region | **(Canada) Canada Central** |
 
@@ -44,13 +44,13 @@ Each application tier gets its own resource group. Keeping the tiers apart makes
 
      | Resource group name |
      | --- |
-     | `redwood-az102-rg-backend` |
-     | `redwood-az102-rg-database` |
+     | `rw-az102-rg-backend` |
+     | `rw-az102-rg-database` |
 
 **Check:**
 
-- [x] The **Resource groups** list shows `redwood-az102-rg-frontend`, `redwood-az102-rg-backend` and `redwood-az102-rg-database`.
-- [x] All three show **Canada Central** in the **Location** column, like `redwood-az102-rg-hub`.
+- [x] The **Resource groups** list shows `rw-az102-rg-frontend`, `rw-az102-rg-backend` and `rw-az102-rg-database`.
+- [x] All three show **Canada Central** in the **Location** column, like `rw-az102-rg-hub`.
 
 ---
 
@@ -66,9 +66,9 @@ Each spoke VNet is a separate private network for one tier. Separate VNets mean 
      | --- | --- |
      | **Project details** | |
      | Subscription | Your workshop subscription |
-     | Resource group | `redwood-az102-rg-frontend` |
+     | Resource group | `rw-az102-rg-frontend` |
      | **Instance details** | |
-     | Virtual network name | `redwood-az102-vnet-frontend` |
+     | Virtual network name | `rw-az102-vnet-frontend` |
      | Region | **(Canada) Canada Central** |
 
    - Choose **Next**. On the **Security** tab, leave every option at its default and choose **Next** again.
@@ -78,7 +78,7 @@ Each spoke VNet is a separate private network for one tier. Separate VNets mean 
 
      | IPv4 address space | Name | Starting address | Subnet size |
      | --- | --- | --- | --- |
-     | `10.101.0.0/16` | `redwood-az102-subnet-frontend` | `10.101.1.0` | **/24 (256 addresses)** |
+     | `10.101.0.0/16` | `rw-az102-subnet-frontend` | `10.101.1.0` | **/24 (256 addresses)** |
 
    - In the subnet pane, leave **Default outbound access** at **Disabled**, the default for new subnets. VMs in the subnet then have no Internet access until FortiGate provides it.
    - Choose **Review + create**, then **Create**.
@@ -88,14 +88,14 @@ Each spoke VNet is a separate private network for one tier. Separate VNets mean 
 
      | Resource group | Virtual network name | IPv4 address space | Subnet name | Starting address |
      | --- | --- | --- | --- | --- |
-     | `redwood-az102-rg-backend` | `redwood-az102-vnet-backend` | `10.102.0.0/16` | `redwood-az102-subnet-backend` | `10.102.1.0` |
-     | `redwood-az102-rg-database` | `redwood-az102-vnet-database` | `10.103.0.0/16` | `redwood-az102-subnet-database` | `10.103.1.0` |
+     | `rw-az102-rg-backend` | `rw-az102-vnet-backend` | `10.102.0.0/16` | `rw-az102-subnet-backend` | `10.102.1.0` |
+     | `rw-az102-rg-database` | `rw-az102-vnet-database` | `10.103.0.0/16` | `rw-az102-subnet-database` | `10.103.1.0` |
 
-<!-- TODO: verify screenshot to capture: IP addresses tab of redwood-az102-vnet-frontend with 10.101.0.0/16 and the single subnet -->
+<!-- TODO: verify screenshot to capture: IP addresses tab of rw-az102-vnet-frontend with 10.101.0.0/16 and the single subnet -->
 
 **Check:**
 
-- [x] The **Virtual networks** list shows four VNets, all in **Canada Central**: `redwood-az102-vnet-hub`, `-vnet-frontend`, `-vnet-backend` and `-vnet-database`.
+- [x] The **Virtual networks** list shows four VNets, all in **Canada Central**: `rw-az102-vnet-hub`, `-vnet-frontend`, `-vnet-backend` and `-vnet-database`.
 - [x] Each spoke VNet's **Settings → Subnets** lists exactly one subnet: `10.101.1.0/24`, `10.102.1.0/24` or `10.103.1.0/24`.
 
 ---
@@ -118,9 +118,9 @@ The test VMs stand in for Redwood's web, application and database servers. They 
    | --- | --- |
    | **Project details** | |
    | Subscription | Your workshop subscription |
-   | Resource group | `redwood-az102-rg-frontend` |
+   | Resource group | `rw-az102-rg-frontend` |
    | **Instance details** | |
-   | Virtual machine name | `redwood-az102-vm-frontend-1` |
+   | Virtual machine name | `rw-az102-vm-frontend-1` |
    | Region | **(Canada) Canada Central** |
    | Availability options | **No infrastructure redundancy required** |
    | Security type | **Standard** |
@@ -138,7 +138,7 @@ The test VMs stand in for Redwood's web, application and database servers. They 
    - Use the same password for all four VMs and write it down. You sign in to the VMs with it in every remaining lab.
    - Choose **Next: Disks**.
 
-   <!-- TODO: verify screenshot to capture: Basics tab of redwood-az102-vm-frontend-1 showing the image and Standard_B2ats_v2 -->
+   <!-- TODO: verify screenshot to capture: Basics tab of rw-az102-vm-frontend-1 showing the image and Standard_B2ats_v2 -->
 
 3. **Fill in the Disks tab:**
 
@@ -154,8 +154,8 @@ The test VMs stand in for Redwood's web, application and database servers. They 
    | Parameter | Value |
    | --- | --- |
    | **Network interface** | |
-   | Virtual network | `redwood-az102-vnet-frontend` |
-   | Subnet | `redwood-az102-subnet-frontend (10.101.1.0/24)` |
+   | Virtual network | `rw-az102-vnet-frontend` |
+   | Subnet | `rw-az102-subnet-frontend (10.101.1.0/24)` |
    | Public IP | **None** |
    | NIC network security group | **Basic** |
    | Public inbound ports | **None** |
@@ -173,25 +173,25 @@ The test VMs stand in for Redwood's web, application and database servers. They 
 
 **Check:**
 
-- [x] `redwood-az102-vm-frontend-1` shows **Status: Running** in `redwood-az102-rg-frontend`.
+- [x] `rw-az102-vm-frontend-1` shows **Status: Running** in `rw-az102-rg-frontend`.
 - [x] Its **Overview** page shows **Size** `Standard_B2ats_v2` and no **Public IP address**.
 
 ---
 
 ## Step 4: Create the Remaining Spoke VMs
 
-You now add the second frontend VM and one VM in each of the other spokes. Two VMs in the frontend let you see, in Labs 3 and 4, how traffic inside one VNet behaves differently from traffic between VNets. Azure gives each VM the first free address in its subnet. Create `redwood-az102-vm-frontend-2` only after `redwood-az102-vm-frontend-1` is running, so that the two frontend VMs get the addresses every later lab expects.
+You now add the second frontend VM and one VM in each of the other spokes. Two VMs in the frontend let you see, in Labs 3 and 4, how traffic inside one VNet behaves differently from traffic between VNets. Azure gives each VM the first free address in its subnet. Create `rw-az102-vm-frontend-2` only after `rw-az102-vm-frontend-1` is running, so that the two frontend VMs get the addresses every later lab expects.
 
 1. **Create three more VMs:**
    - Repeat Step 3 for each VM below. Fill in the same values, except:
 
      | Resource group | Virtual machine name | Virtual network | Subnet |
      | --- | --- | --- | --- |
-     | `redwood-az102-rg-frontend` | `redwood-az102-vm-frontend-2` | `redwood-az102-vnet-frontend` | `redwood-az102-subnet-frontend (10.101.1.0/24)` |
-     | `redwood-az102-rg-backend` | `redwood-az102-vm-backend` | `redwood-az102-vnet-backend` | `redwood-az102-subnet-backend (10.102.1.0/24)` |
-     | `redwood-az102-rg-database` | `redwood-az102-vm-database` | `redwood-az102-vnet-database` | `redwood-az102-subnet-database (10.103.1.0/24)` |
+     | `rw-az102-rg-frontend` | `rw-az102-vm-frontend-2` | `rw-az102-vnet-frontend` | `rw-az102-subnet-frontend (10.101.1.0/24)` |
+     | `rw-az102-rg-backend` | `rw-az102-vm-backend` | `rw-az102-vnet-backend` | `rw-az102-subnet-backend (10.102.1.0/24)` |
+     | `rw-az102-rg-database` | `rw-az102-vm-database` | `rw-az102-vnet-database` | `rw-az102-subnet-database (10.103.1.0/24)` |
 
-   - The backend and database VMs are in different subnets, so you can create them at the same time as `redwood-az102-vm-frontend-2`.
+   - The backend and database VMs are in different subnets, so you can create them at the same time as `rw-az102-vm-frontend-2`.
 
 **Check:**
 
@@ -209,10 +209,10 @@ Every test and every FortiGate object from now on uses the VMs' private IP addre
 
      | VM | Private IP address |
      | --- | --- |
-     | `redwood-az102-vm-frontend-1` | `10.101.1.4` |
-     | `redwood-az102-vm-frontend-2` | `10.101.1.5` |
-     | `redwood-az102-vm-backend` | `10.102.1.4` |
-     | `redwood-az102-vm-database` | `10.103.1.4` |
+     | `rw-az102-vm-frontend-1` | `10.101.1.4` |
+     | `rw-az102-vm-frontend-2` | `10.101.1.5` |
+     | `rw-az102-vm-backend` | `10.102.1.4` |
+     | `rw-az102-vm-database` | `10.103.1.4` |
 
 **Check:**
 
@@ -230,7 +230,7 @@ Four VMs now run in three isolated networks, and none of them can reach the hub.
 VNet peering connects two VNets over the Azure backbone so that resources in each can reach the other by private IP. A peering has two halves, one in each VNet, and the portal creates both at once. By default, a VNet accepts only traffic that starts in the peered VNet. FortiGate forwards traffic into each spoke on behalf of other networks (Internet replies and other spokes), so the spoke must accept forwarded traffic from the hub. Without that setting, Lab 4's Internet and spoke-to-spoke traffic is dropped at the peering.
 
 1. **Open the hub's peerings:**
-   - Open `redwood-az102-vnet-hub` and choose **Settings → Peerings**.
+   - Open `rw-az102-vnet-hub` and choose **Settings → Peerings**.
    - Choose **+ Add**.
 
    ![HUB VNET PEERINGS PAGE](images/step6.1.png)
@@ -245,25 +245,25 @@ VNet peering connects two VNets over the Azure backbone so that resources in eac
    | Virtual network deployment model | **Resource manager** |
    | I know my resource ID | Cleared |
    | Subscription | Your workshop subscription |
-   | Virtual network | `redwood-az102-vnet-frontend` |
+   | Virtual network | `rw-az102-vnet-frontend` |
    | **Remote virtual network peering settings** | |
-   | Allow 'redwood-az102-vnet-frontend' to access 'redwood-az102-vnet-hub' | Selected (default) |
-   | Allow 'redwood-az102-vnet-frontend' to receive forwarded traffic from 'redwood-az102-vnet-hub' | **Selected** |
-   | Allow gateway or route server in 'redwood-az102-vnet-frontend' to forward traffic to 'redwood-az102-vnet-hub' | Cleared |
-   | Enable 'redwood-az102-vnet-frontend' to use 'redwood-az102-vnet-hub's' remote gateway or route server | Cleared |
+   | Allow 'rw-az102-vnet-frontend' to access 'rw-az102-vnet-hub' | Selected (default) |
+   | Allow 'rw-az102-vnet-frontend' to receive forwarded traffic from 'rw-az102-vnet-hub' | **Selected** |
+   | Allow gateway or route server in 'rw-az102-vnet-frontend' to forward traffic to 'rw-az102-vnet-hub' | Cleared |
+   | Enable 'rw-az102-vnet-frontend' to use 'rw-az102-vnet-hub's' remote gateway or route server | Cleared |
    | **Local virtual network summary** | |
    | Peering link name | `hub-to-frontend` |
    | **Local virtual network peering settings** | |
-   | Allow 'redwood-az102-vnet-hub' to access 'redwood-az102-vnet-frontend' | Selected (default) |
-   | Allow 'redwood-az102-vnet-hub' to receive forwarded traffic from 'redwood-az102-vnet-frontend' | **Selected** |
-   | Allow gateway or route server in 'redwood-az102-vnet-hub' to forward traffic to the peered virtual network | Cleared |
-   | Enable 'redwood-az102-vnet-hub' to use the peered virtual networks' remote gateway or route server | Cleared |
+   | Allow 'rw-az102-vnet-hub' to access 'rw-az102-vnet-frontend' | Selected (default) |
+   | Allow 'rw-az102-vnet-hub' to receive forwarded traffic from 'rw-az102-vnet-frontend' | **Selected** |
+   | Allow gateway or route server in 'rw-az102-vnet-hub' to forward traffic to the peered virtual network | Cleared |
+   | Enable 'rw-az102-vnet-hub' to use the peered virtual networks' remote gateway or route server | Cleared |
 
    ![ADD PEERING FORM](images/step6.2.png)
    <!-- TODO: verify retake screenshot: shows the old names Frontend-to-Hub, Hub-to-Frontend and Redwood-Frontend-VNet -->
 
 > [!IMPORTANT]
-> Select both **receive forwarded traffic** options. They aren't selected by default. The one this design needs is the spoke-side option, **Allow 'redwood-az102-vnet-frontend' to receive forwarded traffic from 'redwood-az102-vnet-hub'**. Without it, the peering works for the tests in this lab, but Internet access and spoke-to-spoke traffic through FortiGate fail in Lab 4. The hub-side option isn't required, but it does no harm, and selecting both keeps the peerings identical.
+> Select both **receive forwarded traffic** options. They aren't selected by default. The one this design needs is the spoke-side option, **Allow 'rw-az102-vnet-frontend' to receive forwarded traffic from 'rw-az102-vnet-hub'**. Without it, the peering works for the tests in this lab, but Internet access and spoke-to-spoke traffic through FortiGate fail in Lab 4. The hub-side option isn't required, but it does no harm, and selecting both keeps the peerings identical.
 
 3. **Create the peering and check its state:**
    - Choose **Add**.
@@ -275,7 +275,7 @@ VNet peering connects two VNets over the Azure backbone so that resources in eac
 **Check:**
 
 - [x] `hub-to-frontend` shows **Peering state: Connected** and **Peering sync status: Fully Synchronized**. <!-- TODO: verify the Peering sync status text -->
-- [x] In `redwood-az102-vnet-frontend`, **Settings → Peerings** shows `frontend-to-hub` as **Connected**.
+- [x] In `rw-az102-vnet-frontend`, **Settings → Peerings** shows `frontend-to-hub` as **Connected**.
 
 ---
 
@@ -284,13 +284,13 @@ VNet peering connects two VNets over the Azure backbone so that resources in eac
 The backend and database spokes need the same connection to the hub. Each spoke peers only with the hub, never with another spoke. Azure peering isn't transitive: frontend ↔ hub plus hub ↔ backend doesn't give frontend ↔ backend. That is what Redwood wants. The only path between two tiers will run through FortiGate in the hub, once Lab 3 adds the routes. Without these peerings, the backend and database tiers stay unreachable, even from FortiGate.
 
 1. **Add the backend peering:**
-   - In `redwood-az102-vnet-hub`, choose **Settings → Peerings → + Add**.
+   - In `rw-az102-vnet-hub`, choose **Settings → Peerings → + Add**.
    - Fill in the same values as in Step 6, except:
 
      | Parameter | Value |
      | --- | --- |
      | Peering link name (remote) | `backend-to-hub` |
-     | Virtual network | `redwood-az102-vnet-backend` |
+     | Virtual network | `rw-az102-vnet-backend` |
      | Peering link name (local) | `hub-to-backend` |
 
    - Select both **receive forwarded traffic** options, then choose **Add**.
@@ -301,11 +301,11 @@ The backend and database spokes need the same connection to the hub. Each spoke 
      | Parameter | Value |
      | --- | --- |
      | Peering link name (remote) | `database-to-hub` |
-     | Virtual network | `redwood-az102-vnet-database` |
+     | Virtual network | `rw-az102-vnet-database` |
      | Peering link name (local) | `hub-to-database` |
 
 3. **Check all three peerings:**
-   - In `redwood-az102-vnet-hub`, choose **Settings → Peerings**, then **Refresh**.
+   - In `rw-az102-vnet-hub`, choose **Settings → Peerings**, then **Refresh**.
 
    ![ALL THREE PEERINGS CONNECTED](images/step7.3.png)
    <!-- TODO: verify retake screenshot: shows the old peering names Hub-to-Frontend/Backend/Database and Redwood-*-VNet -->
@@ -360,7 +360,7 @@ The peerings should now let the hub reach every spoke. You test that from FortiG
 Peering connects each spoke to the hub, but not to anything else. You prove that now, from inside a spoke. The Azure serial console gives you a terminal on a VM without any network path, which is the only way in while the VMs have no public IP and no route through FortiGate. Two tests should **fail**: the Internet, and the other spokes. Both failures are expected, and Labs 3 and 4 fix them through FortiGate.
 
 1. **Open the serial console of the first frontend VM:**
-   - Open `redwood-az102-vm-frontend-1` and choose **Help → Serial console**.
+   - Open `rw-az102-vm-frontend-1` and choose **Help → Serial console**.
    - When the console connects, press **Enter** and sign in as `azureuser` with the VM password.
 
    ![SERIAL CONSOLE SIGN-IN](images/step9.1.gif)
@@ -430,7 +430,7 @@ Before moving to Lab 3, confirm:
 - [ ] Four VMs run with no public IP: `10.101.1.4`, `10.101.1.5`, `10.102.1.4` and `10.103.1.4`
 - [ ] Three hub peerings show **Connected**, with **receive forwarded traffic** selected (required on the spoke side)
 - [ ] FortiGate A can ping all four VMs
-- [ ] You can sign in to `redwood-az102-vm-frontend-1` through the serial console, and you have recorded the VM password
+- [ ] You can sign in to `rw-az102-vm-frontend-1` through the serial console, and you have recorded the VM password
 
 ## Troubleshooting
 

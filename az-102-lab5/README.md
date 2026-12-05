@@ -25,7 +25,7 @@ You then delete everything in [Clean-Up](#clean-up).
 FortiView is FortiGate's set of real-time traffic dashboards, built from its session data and logs. Where the forward traffic log lists sessions one by one, FortiView ranks them: the busiest sources, destinations and policies at a glance. Redwood's team will use it to spot unusual traffic and to show auditors that every tier's traffic passes through FortiGate. If FortiView shows no spoke addresses, traffic is bypassing FortiGate or not being logged.
 
 1. **Generate fresh traffic from every VM:**
-   - From the serial console of `redwood-az102-vm-frontend-1`, run:
+   - From the serial console of `rw-az102-vm-frontend-1`, run:
 
      ```bash
      curl -sI https://www.fortinet.com | head -1
@@ -112,7 +112,7 @@ A failover test is only meaningful if the cluster is healthy before you start. B
 
 **Check:**
 
-- [x] **System → HA** shows `redwood-az102-fgt-a` as **Primary** (priority `255`) and `redwood-az102-fgt-b` as **Secondary** (priority `1`).
+- [x] **System → HA** shows `rw-az102-fgt-a` as **Primary** (priority `255`) and `rw-az102-fgt-b` as **Secondary** (priority `1`).
 - [x] Both units show **Synchronized**.
 
 ---
@@ -122,7 +122,7 @@ A failover test is only meaningful if the cluster is healthy before you start. B
 To measure a failover, you need traffic flowing through the cluster while it happens. `hping3` sends one TCP connection request (SYN) per second to a web server and prints each reply with a sequence number. When the primary disappears, replies stop. When FortiGate B takes over, they resume, and the gap in sequence numbers shows how many seconds the outage lasted. Without continuous traffic, you could only tell that the cluster recovered, not how fast.
 
 1. **Install hping3 on the first frontend VM:**
-   - From the serial console of `redwood-az102-vm-frontend-1`, run:
+   - From the serial console of `rw-az102-vm-frontend-1`, run:
 
      ```bash
      sudo apt update
@@ -158,7 +158,7 @@ To measure a failover, you need traffic flowing through the cluster while it hap
 Stopping the primary VM is the most direct way to simulate a failure: its heartbeats stop, FortiGate B becomes primary, and the load balancers' health probes move traffic to it. Because the probe runs every 5 seconds and needs 2 failures, the load balancers take several seconds to react, and `hping3` shows a short gap. Each `hping3` probe is a new session, so the gap shows how long new traffic waits. Session pickup helps only sessions that FortiGate doesn't source-NAT, such as east-west traffic. Internet sessions that were open through FortiGate A must start again. <!-- TODO: verify by testing failover -->
 
 1. **Stop the FortiGate A VM:**
-   - In the portal, open `redwood-az102-rg-hub` and select `redwood-az102-fgt-a`.
+   - In the portal, open `rw-az102-rg-hub` and select `rw-az102-fgt-a`.
    - Choose **Stop**, then confirm with **Yes**. <!-- TODO: verify the Stop confirmation dialog -->
 
    ![STOP FORTIGATE A](images/step5.1.gif)
@@ -179,7 +179,7 @@ Stopping the primary VM is the most direct way to simulate a failure: its heartb
 **Check:**
 
 - [x] The `hping3` output stops for a short time, then resumes with a gap in the `seq` numbers.
-- [x] `redwood-az102-fgt-a` shows **Status: Stopped (deallocated)**. <!-- TODO: verify the status text after Stop -->
+- [x] `rw-az102-fgt-a` shows **Status: Stopped (deallocated)**. <!-- TODO: verify the status text after Stop -->
 
 ---
 
@@ -195,8 +195,8 @@ Traffic resuming suggests that FortiGate B took over, but you confirm it from th
    <!-- TODO: verify retake screenshot: shows hostname Redwood-Hub-FGT-B, four ports on the faceplate, and FortiOS 7.6.4 -->
 
 2. **Check the Internal Load Balancer:**
-   - In the portal, open `redwood-az102-internalloadbalancer` and choose **Monitoring → Insights**.
-   - Select each FortiGate in the diagram to see its health status. Repeat for `redwood-az102-externalloadbalancer`.
+   - In the portal, open `rw-az102-internalloadbalancer` and choose **Monitoring → Insights**.
+   - Select each FortiGate in the diagram to see its health status. Repeat for `rw-az102-externalloadbalancer`.
 
    ![INTERNAL LOAD BALANCER AFTER FAILOVER](images/step6.2.png)
    <!-- TODO: verify retake screenshot: shows the old names Redwood-Hub-internalloadbalancer and Redwood-Hub-FGT-A/B -->
@@ -219,8 +219,8 @@ Traffic resuming suggests that FortiGate B took over, but you confirm it from th
 
 **Check:**
 
-- [x] FortiGate B's top bar shows **HA: Primary** <!-- TODO: verify recheck on 7.6.9 (confirmed on 7.6.4) -->, and **System → HA** lists only `redwood-az102-fgt-b`, as **Primary**.
-- [x] In both load balancers, `redwood-az102-fgt-b` shows as healthy, and `redwood-az102-fgt-a` as unknown or unhealthy.
+- [x] FortiGate B's top bar shows **HA: Primary** <!-- TODO: verify recheck on 7.6.9 (confirmed on 7.6.4) -->, and **System → HA** lists only `rw-az102-fgt-b`, as **Primary**.
+- [x] In both load balancers, `rw-az102-fgt-b` shows as healthy, and `rw-az102-fgt-a` as unknown or unhealthy.
 - [x] FortiGate B's forward traffic log shows new sessions from `10.101.1.4`.
 
 ---
@@ -230,7 +230,7 @@ Traffic resuming suggests that FortiGate B took over, but you confirm it from th
 A cluster with one unit has no protection against a second failure, so you start FortiGate A again. When it boots, it rejoins the cluster, receives the current configuration from FortiGate B, and becomes the secondary. It doesn't take the primary role back, because override is disabled. That avoids a second, unnecessary failover when a repaired unit returns. Either unit can be primary; what matters is that both are synchronized.
 
 1. **Start the FortiGate A VM:**
-   - In `redwood-az102-rg-hub`, select `redwood-az102-fgt-a` and choose **Start**.
+   - In `rw-az102-rg-hub`, select `rw-az102-fgt-a` and choose **Start**.
    - Wait 3–5 minutes for FortiOS to boot and rejoin the cluster.
 
 2. **Check the cluster on FortiGate B:**
@@ -241,8 +241,8 @@ A cluster with one unit has no protection against a second failure, so you start
 
 **Check:**
 
-- [x] **System → HA** shows `redwood-az102-fgt-b` as **Primary** and `redwood-az102-fgt-a` as **Secondary**, both **Synchronized**.
-- [x] After a few minutes, both load balancers show `redwood-az102-fgt-b` as healthy and `redwood-az102-fgt-a` as unhealthy, the same pattern as in Lab 1 with the roles swapped.
+- [x] **System → HA** shows `rw-az102-fgt-b` as **Primary** and `rw-az102-fgt-a` as **Secondary**, both **Synchronized**.
+- [x] After a few minutes, both load balancers show `rw-az102-fgt-b` as healthy and `rw-az102-fgt-a` as unhealthy, the same pattern as in Lab 1 with the roles swapped.
 
 <details>
 <summary><b>Production note: making FortiGate A primary again</b></summary>
@@ -278,7 +278,7 @@ The route tables never change: every spoke still sends its traffic to `10.100.2.
 | `sudo apt update` fails on the frontend VM | The VM can't reach the Internet. Check `internet_access` and the static routes (Lab 4, Steps 3 and 4). |
 | `hping3` never resumes after FortiGate A stops | On FortiGate B, check **System → HA** shows it as **Primary**. Check that `port1` and `port2` on FortiGate B allow **Probe Response** (Lab 1, Step 7). If FortiGate B lacks Lab 4's policies, the cluster wasn't synchronized before the test (Step 3). |
 | **Insights** still shows FortiGate A as healthy after the failover | Wait up to 10 minutes and refresh. The probe status in the portal updates more slowly than the probe itself (Step 6). |
-| FortiGate A doesn't rejoin the cluster | Check that `redwood-az102-fgt-a` shows **Running**, wait 5 minutes, and choose **Refresh** on FortiGate B's **System → HA** page (Step 7). |
+| FortiGate A doesn't rejoin the cluster | Check that `rw-az102-fgt-a` shows **Running**, wait 5 minutes, and choose **Refresh** on FortiGate B's **System → HA** page (Step 7). |
 | The outage is much longer than about 15 seconds | Check the health probe `lbprobe` on both load balancers: **TCP 8008**, interval 5 seconds (Lab 1, Step 5). <!-- TODO: verify expected failover time on Standard_D2ls_v7 --> |
 
 On either FortiGate, run this command to see the cluster state, the role of each unit and whether their configurations match:
@@ -294,20 +294,20 @@ get system ha status
 Most of the workshop's resources bill by the hour even when idle: the six VMs, their managed disks, the two Standard load balancers and the three Standard public IPs. Stopping the VMs isn't enough. A VM that is **Stopped** but still allocated keeps billing compute, and disks, load balancers and public IPs bill for as long as they exist. Delete every resource group, spokes first, then the hub. Deleting a resource group deletes everything in it, including the peerings, route tables, network security groups and the serial-console storage account.
 
 1. **Delete the frontend resource group:**
-   - Go to **Resource groups** and select `redwood-az102-rg-frontend`.
+   - Go to **Resource groups** and select `rw-az102-rg-frontend`.
    - Choose **Delete resource group**.
-   - In the confirmation pane, enter `redwood-az102-rg-frontend` and choose **Delete**. <!-- TODO: verify the confirmation pane labels (and whether it offers a force-delete option for VMs) -->
+   - In the confirmation pane, enter `rw-az102-rg-frontend` and choose **Delete**. <!-- TODO: verify the confirmation pane labels (and whether it offers a force-delete option for VMs) -->
 
 2. **Delete the backend and database resource groups:**
-   - Repeat sub-step 1 for `redwood-az102-rg-backend` and `redwood-az102-rg-database`. You can delete all three spoke groups at the same time.
+   - Repeat sub-step 1 for `rw-az102-rg-backend` and `rw-az102-rg-database`. You can delete all three spoke groups at the same time.
    - Wait until the portal reports that each deletion is complete. This takes several minutes.
 
 3. **Delete the hub resource group:**
-   - Repeat sub-step 1 for `redwood-az102-rg-hub`. This deletes both FortiGates, both load balancers, the three public IPs and the hub VNet.
+   - Repeat sub-step 1 for `rw-az102-rg-hub`. This deletes both FortiGates, both load balancers, the three public IPs and the hub VNet.
    - You delete the hub last because the spokes' peerings and routes point into it. <!-- TODO: verify whether an existing peering blocks deleting a VNet (deleting the spokes first is the safe order either way) -->
 
 4. **Confirm nothing is left:**
-   - Go to **Resource groups** and enter `redwood-az102` in the filter box.
+   - Go to **Resource groups** and enter `rw-az102` in the filter box.
    - Confirm that no resource groups are listed.
    - Deleted resource groups can take several minutes to disappear from the list. Choose **Refresh** until the list is empty.
 
