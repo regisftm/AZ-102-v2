@@ -241,7 +241,7 @@ VNet peering connects two VNets over the Azure backbone so that resources in eac
    | Parameter | Value |
    | --- | --- |
    | **Remote virtual network summary** | |
-   | Peering link name | `frontend-to-hub` |
+   | Peering link name | `rw-az102-peer-frontend-to-hub` |
    | Virtual network deployment model | **Resource manager** |
    | I know my resource ID | Cleared |
    | Subscription | Your workshop subscription |
@@ -252,7 +252,7 @@ VNet peering connects two VNets over the Azure backbone so that resources in eac
    | Allow gateway or route server in 'rw-az102-vnet-frontend' to forward traffic to 'rw-az102-vnet-hub' | Cleared |
    | Enable 'rw-az102-vnet-frontend' to use 'rw-az102-vnet-hub's' remote gateway or route server | Cleared |
    | **Local virtual network summary** | |
-   | Peering link name | `hub-to-frontend` |
+   | Peering link name | `rw-az102-peer-hub-to-frontend` |
    | **Local virtual network peering settings** | |
    | Allow 'rw-az102-vnet-hub' to access 'rw-az102-vnet-frontend' | Selected (default) |
    | Allow 'rw-az102-vnet-hub' to receive forwarded traffic from 'rw-az102-vnet-frontend' | **Selected** |
@@ -274,8 +274,8 @@ VNet peering connects two VNets over the Azure backbone so that resources in eac
 
 **Check:**
 
-- [x] `hub-to-frontend` shows **Peering state: Connected** and **Peering sync status: Fully Synchronized**. <!-- TODO: verify the Peering sync status text -->
-- [x] In `rw-az102-vnet-frontend`, **Settings → Peerings** shows `frontend-to-hub` as **Connected**.
+- [x] `rw-az102-peer-hub-to-frontend` shows **Peering state: Connected** and **Peering sync status: Fully Synchronized**. <!-- TODO: verify the Peering sync status text -->
+- [x] In `rw-az102-vnet-frontend`, **Settings → Peerings** shows `rw-az102-peer-frontend-to-hub` as **Connected**.
 
 ---
 
@@ -289,9 +289,9 @@ The backend and database spokes need the same connection to the hub. Each spoke 
 
      | Parameter | Value |
      | --- | --- |
-     | Peering link name (remote) | `backend-to-hub` |
+     | Peering link name (remote) | `rw-az102-peer-backend-to-hub` |
      | Virtual network | `rw-az102-vnet-backend` |
-     | Peering link name (local) | `hub-to-backend` |
+     | Peering link name (local) | `rw-az102-peer-hub-to-backend` |
 
    - Select both **receive forwarded traffic** options, then choose **Add**.
 
@@ -300,9 +300,9 @@ The backend and database spokes need the same connection to the hub. Each spoke 
 
      | Parameter | Value |
      | --- | --- |
-     | Peering link name (remote) | `database-to-hub` |
+     | Peering link name (remote) | `rw-az102-peer-database-to-hub` |
      | Virtual network | `rw-az102-vnet-database` |
-     | Peering link name (local) | `hub-to-database` |
+     | Peering link name (local) | `rw-az102-peer-hub-to-database` |
 
 3. **Check all three peerings:**
    - In `rw-az102-vnet-hub`, choose **Settings → Peerings**, then **Refresh**.
@@ -312,7 +312,7 @@ The backend and database spokes need the same connection to the hub. Each spoke 
 
 **Check:**
 
-- [x] The hub lists three peerings: `hub-to-frontend`, `hub-to-backend` and `hub-to-database`.
+- [x] The hub lists three peerings: `rw-az102-peer-hub-to-frontend`, `rw-az102-peer-hub-to-backend` and `rw-az102-peer-hub-to-database`.
 - [x] All three show **Connected** and **Fully Synchronized**.
 
 ---

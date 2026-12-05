@@ -28,11 +28,9 @@ Every resource you create follows the pattern `rw-az102-<resource>`, all lowerca
 | Hub subnets | `rw-az102-subnet-external`, `-subnet-internal`, `-subnet-hasync`, `-subnet-protected` | 1 |
 | Spoke subnets | `rw-az102-subnet-frontend`, `-subnet-backend`, `-subnet-database` | 2 |
 | Spoke VMs | `rw-az102-vm-frontend-1`, `-vm-frontend-2`, `-vm-backend`, `-vm-database` | 2 |
-| VNet peerings | `hub-to-frontend` / `frontend-to-hub`, `hub-to-backend` / `backend-to-hub`, `hub-to-database` / `database-to-hub` | 2 |
+| VNet peerings | `rw-az102-peer-hub-to-frontend` / `-peer-frontend-to-hub`, `-peer-hub-to-backend` / `-peer-backend-to-hub`, `-peer-hub-to-database` / `-peer-database-to-hub` | 2 |
 | Route tables | `rw-az102-rt-frontend`, `-rt-backend`, `-rt-database` | 3 |
 | Routes | `rw-az102-route-default`, `rw-az102-route-frontend-intra` (optional) | 3, 4 |
-
-Peerings are the one exception to the prefix. A peering connects two VNets so that resources in each can reach the other by private IP. It isn't a resource of its own: it is a setting inside a VNet, always shown under that VNet's **Peerings** page, so a short name that says which way it points is enough.
 
 The FortiGate Marketplace template names the resources it creates from a **FortiGate Name Prefix** of at most 15 characters. You enter `rw-az102`, so the template's resources follow the same pattern:
 
