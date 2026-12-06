@@ -10,9 +10,10 @@ In this lab you build the three spokes of the hub-and-spoke design:
 - **Part 2:** four Ubuntu test VMs, two in the frontend and one in each of the other spokes, with no public IP addresses
 - **Part 3:** a **peering** between the hub and each spoke, and tests that show what already works and what doesn't work yet
 
-**Prerequisites:** Lab 1 completed, plus `<FGT-A-MGMT-IP>` and the FortiGate password you recorded in Lab 1.
+**Prerequisites:** Lab 1 completed, plus `<FGT-A-MGMT-IP>` and the FortiGate password you recorded in Lab 1, and the Basv2 vCPU quota described in [What You Need](../README.md#what-you-need).
 
 ![REFERENCE ARCHITECTURE: HUB VNET PEERED TO THE FRONTEND, BACKEND AND DATABASE SPOKE VNETS](images/reference-architecture-lab2.png)
+<!-- TODO: verify retake screenshot: VM labels rw-az102-vm-fe-1/2 should be rw-az102-vm-frontend-1/2, typo rw-az102-subnet-dabase should be rw-az102-subnet-database, and the FortiGate port IPs (.4/.5/.6) are shown, against decision D -->
 
 ---
 
@@ -73,13 +74,13 @@ Each spoke VNet is a separate private network for one tier. Separate VNets mean 
    - Choose **Next**. On the **Security** tab, leave every option at its default and choose **Next** again.
 
 2. **Set the address space and subnet:**
-   - On the **IP addresses** tab, set the IPv4 address space and subnet the same way you did for the hub in Lab 1, Step 2: delete the `default` subnet, then add one subnet.
+   - On the **Address space** tab, set the IPv4 address space and subnet the same way you did for the hub in Lab 1, Step 2: delete the `default` subnet, then add one subnet. <!-- TODO: verify the field labels in the Add a subnet pane -->
 
      | IPv4 address space | Name | Starting address | Subnet size |
      | --- | --- | --- | --- |
      | `10.101.0.0/16` | `rw-az102-subnet-frontend` | `10.101.1.0` | **/24 (256 addresses)** |
 
-   - In the subnet pane, leave **Enable private subnet (no default outbound access)** checked (default) for new subnets. VMs in the subnet then have no Internet access until FortiGate provides it.
+   - In the subnet pane, leave **Enable private subnet (no default outbound access)** **Selected** (default) for new subnets. VMs in the subnet then have no Internet access until FortiGate provides it. <!-- TODO: verify the private subnet option label in the Add a subnet pane and in the subnet's settings (Troubleshooting uses the same label) -->
    - Choose **Review + create**, then **Create**.
 
 3. **Create the backend and database VNets:**
@@ -87,14 +88,14 @@ Each spoke VNet is a separate private network for one tier. Separate VNets mean 
 
      | Resource group | Virtual network name | IPv4 address space | Subnet name | Starting address | Subnet size |
      | --- | --- | --- | --- | --- | --- |
-     | `rw-az102-rg-backend` | `rw-az102-vnet-backend` | `10.102.0.0/16` | `rw-az102-subnet-backend` | `10.102.1.0` | `/24` | 
-     | `rw-az102-rg-database` | `rw-az102-vnet-database` | `10.103.0.0/16` | `rw-az102-subnet-database` | `10.103.1.0` | `/24` |
+     | `rw-az102-rg-backend` | `rw-az102-vnet-backend` | `10.102.0.0/16` | `rw-az102-subnet-backend` | `10.102.1.0` | **/24 (256 addresses)** |
+     | `rw-az102-rg-database` | `rw-az102-vnet-database` | `10.103.0.0/16` | `rw-az102-subnet-database` | `10.103.1.0` | **/24 (256 addresses)** |
 
 **Check:**
 
 - [x] The **Virtual networks** list shows four VNets, all in **Canada Central**: `rw-az102-vnet-hub`, `-vnet-frontend`, `-vnet-backend` and `-vnet-database`.
 
-  ![VIRTUAL NETWORKS CHECK](images/step2.3-check.gif)
+  ![VIRTUAL NETWORKS LIST: HUB, FRONTEND, BACKEND AND DATABASE VNETS IN CANADA CENTRAL](images/step2.check.gif)
 
 - [x] Each spoke VNet's **Settings → Subnets** lists exactly one subnet: `10.101.1.0/24`, `10.102.1.0/24` or `10.103.1.0/24`.
 
@@ -230,7 +231,7 @@ Four VMs now run in three isolated networks, and none of them can reach the hub.
 VNet peering connects two VNets over the Azure backbone so that resources in each can reach the other by private IP. A peering has two halves, one in each VNet, and the portal creates both at once. By default, a VNet accepts only traffic that starts in the peered VNet. FortiGate forwards traffic into each spoke on behalf of other networks (Internet replies and other spokes), so the spoke must accept forwarded traffic from the hub. Without that setting, Lab 4's Internet and spoke-to-spoke traffic is dropped at the peering.
 
 1. **Open the hub's peerings:**
-   - Inside the `rw-az102-rg-frontend` resource group, open `rw-az102-vnet-hub` VNet and choose **Settings → Peerings**.
+   - Inside the `rw-az102-rg-hub` resource group, open `rw-az102-vnet-hub` VNet and choose **Settings → Peerings**.
    - Choose **+ Add**.
 
    ![HUB VNET PEERINGS PAGE](images/step6.1.png)
@@ -241,27 +242,30 @@ VNet peering connects two VNets over the Azure backbone so that resources in eac
    | --- | --- |
    | **Remote virtual network summary** | |
    | Peering link name | `rw-az102-peer-frontend-to-hub` |
-   | Peering type | `Virtual network` |
-   | I know my resource ID | `unchecked` |
-   | Subscription | `Your workshop subscription` |
+   | Peering type | **Virtual network** |
+   | I know my resource ID | **Cleared** (default) |
+   | Subscription | Your workshop subscription |
    | Virtual network | `rw-az102-vnet-frontend` |
+   | Enable IPv6 only peering | **Cleared** (default; unavailable because the hub has no IPv6 subnets) |
    | **Remote virtual network peering settings** | |
-   | Allow 'rw-az102-vnet-frontend' to access 'rw-az102-vnet-hub' | `checked` (default) |
-   | Allow 'rw-az102-vnet-frontend' to receive forwarded traffic from 'rw-az102-vnet-hub' | `**checked**` |
-   | Allow gateway or route server in 'rw-az102-vnet-frontend' to forward traffic to 'rw-az102-vnet-hub' | `cleared` |
-   | Enable 'rw-az102-vnet-frontend' to use 'rw-az102-vnet-hub's' remote gateway or route server | `cleared` |
+   | Allow 'rw-az102-vnet-frontend' to access 'rw-az102-vnet-hub' | **Selected** (default) |
+   | Allow 'rw-az102-vnet-frontend' to receive forwarded traffic from 'rw-az102-vnet-hub' | **Selected** |
+   | Allow gateway or route server in 'rw-az102-vnet-frontend' to forward traffic to 'rw-az102-vnet-hub' | **Cleared** |
+   | Enable 'rw-az102-vnet-frontend' to use 'rw-az102-vnet-hub's' remote gateway or route server | **Cleared** |
    | **Local virtual network summary** | |
    | Peering link name | `rw-az102-peer-hub-to-frontend` |
    | **Local virtual network peering settings** | |
-   | Allow 'rw-az102-vnet-hub' to access 'rw-az102-vnet-frontend' | `checked` (default) |
-   | Allow 'rw-az102-vnet-hub' to receive forwarded traffic from 'rw-az102-vnet-frontend' | `**unchecked**` |
-   | Allow gateway or route server in 'rw-az102-vnet-hub' to forward traffic to the peered virtual network | `cleared` |
-   | Enable 'rw-az102-vnet-hub' to use the peered virtual networks' remote gateway or route server | `cleared` |
+   | Allow 'rw-az102-vnet-hub' to access 'rw-az102-vnet-frontend' | **Selected** (default) |
+   | Allow 'rw-az102-vnet-hub' to receive forwarded traffic from 'rw-az102-vnet-frontend' | **Cleared** (default) |
+   | Allow gateway or route server in 'rw-az102-vnet-hub' to forward traffic to the peered virtual network | **Cleared** |
+   | Enable 'rw-az102-vnet-hub' to use the peered virtual networks' remote gateway or route server | **Cleared** |
+
+   <!-- TODO: verify the exact wording of the local-side peering labels, which differ from the remote-side labels ("the peered virtual network" vs the VNet name) -->
 
    ![ADD PEERING FORM](images/step6.2.gif)
 
 > [!IMPORTANT]
-> Select **receive forwarded traffic** option on `rw-az102-peer-frontend-to-hub`. It isn't selected by default. The one this design needs is the spoke-side option, **Allow 'rw-az102-vnet-frontend' to receive forwarded traffic from 'rw-az102-vnet-hub'**. Without it, the peering works for the tests in this lab, but Internet access and spoke-to-spoke traffic through FortiGate fail in Lab 4. The hub-side option isn't required.
+> Select the **receive forwarded traffic** option on `rw-az102-peer-frontend-to-hub`. It isn't selected by default. The one this design needs is the spoke-side option, **Allow 'rw-az102-vnet-frontend' to receive forwarded traffic from 'rw-az102-vnet-hub'**. Without it, the peering works for the tests in this lab, but Internet access and spoke-to-spoke traffic through FortiGate fail in Lab 4. The hub-side option isn't required.
 
 3. **Create the peering and check its state:**
    - Choose **Add**.
@@ -271,7 +275,7 @@ VNet peering connects two VNets over the Azure backbone so that resources in eac
 
 **Check:**
 
-- [x] `rw-az102-peer-hub-to-frontend` shows **Peering state: Connected** and **Peering sync status: Fully Synchronized**. <!-- TODO: verify the Peering sync status text -->
+- [x] `rw-az102-peer-hub-to-frontend` shows **Peering state: Connected** and **Peering sync status: Fully Synchronized**.
 - [x] In `rw-az102-vnet-frontend`, **Settings → Peerings** shows `rw-az102-peer-frontend-to-hub` as **Connected**.
 
 ---
@@ -290,7 +294,7 @@ The backend and database spokes need the same connection to the hub. Each spoke 
      | Virtual network | `rw-az102-vnet-backend` |
      | Peering link name (local) | `rw-az102-peer-hub-to-backend` |
 
-   - Select both **receive forwarded traffic** options, then choose **Add**.
+   - Select the **receive forwarded traffic** option only in the spoke-side peering, **Allow 'rw-az102-vnet-backend' to receive forwarded traffic from 'rw-az102-vnet-hub'**, and leave the hub-side option **Cleared**. Then choose **Add**.
 
 2. **Add the database peering:**
    - Repeat sub-step 1 with these values:
@@ -300,6 +304,8 @@ The backend and database spokes need the same connection to the hub. Each spoke 
      | Peering link name (remote) | `rw-az102-peer-database-to-hub` |
      | Virtual network | `rw-az102-vnet-database` |
      | Peering link name (local) | `rw-az102-peer-hub-to-database` |
+
+   - Again, select only the spoke-side option, **Allow 'rw-az102-vnet-database' to receive forwarded traffic from 'rw-az102-vnet-hub'**.
 
 3. **Check all three peerings:**
    - In `rw-az102-vnet-hub`, choose **Settings → Peerings**, then **Refresh**.
@@ -358,7 +364,8 @@ Peering connects each spoke to the hub, but not to anything else. You prove that
    - Open `rw-az102-vm-frontend-1` and choose **Help → Serial console**.
    - When the console connects, press **Enter** and sign in as `azureuser` with the VM password.
 
-   ![SERIAL CONSOLE SIGN-IN](images/step9.1.gif)
+   ![SERIAL CONSOLE SIGN-IN ON RW-AZ102-VM-FRONTEND-1](images/step9.1.gif)
+   <!-- TODO: verify that step9.1.gif shows the serial console sign-in on rw-az102-vm-frontend-1 -->
 
 2. **Test the other frontend VM (should succeed):**
 
@@ -380,7 +387,7 @@ Peering connects each spoke to the hub, but not to anything else. You prove that
    curl -m 3 https://www.fortinet.com
    ```
 
-   Expected result after 5 seconds:
+   Expected result after 3 seconds:
 
    ```text
    curl: (28) Connection timed out after 3001 milliseconds
@@ -422,7 +429,7 @@ Before moving to Lab 3, confirm:
 
 - [ ] Three spoke VNets exist in **Canada Central**: `10.101.0.0/16`, `10.102.0.0/16` and `10.103.0.0/16`, each with one `/24` subnet
 - [ ] Four VMs run with no public IP: `10.101.1.4`, `10.101.1.5`, `10.102.1.4` and `10.103.1.4`
-- [ ] Three hub peerings show **Connected**, with **receive forwarded traffic** selected (required on the spoke side)
+- [ ] Three hub peerings show **Connected**, with **receive forwarded traffic** selected on the spoke side only
 - [ ] FortiGate A can ping all four VMs
 - [ ] You can sign in to `rw-az102-vm-frontend-1` through the serial console, and you have recorded the VM password
 
@@ -435,7 +442,7 @@ Before moving to Lab 3, confirm:
 | FortiGate can't ping one spoke VM | Check that the VM is **Running**, that its address matches Step 5, and that the hub peering to its VNet is **Connected** (Steps 5–7). |
 | The two frontend VMs have each other's addresses | You created them at the same time. The tests still work: swap `10.101.1.4` and `10.101.1.5` wherever a later lab names them (Step 4). |
 | The serial console stays blank or says boot diagnostics are off | Press **Enter** to show the login prompt. If boot diagnostics are disabled, open the VM's **Help → Boot diagnostics → Settings**, enable it with a managed storage account, and try again (Step 3). <!-- TODO: verify the Boot diagnostics settings path --> |
-| `curl https://www.fortinet.com` succeeds from a spoke VM | The VM has a public IP, or its subnet allows default outbound access. Open the VM's network interface and dissociate the public IP (Step 3). In the VNet's **Settings → Subnets**, open the subnet and set **Default outbound access** to **Disabled**. Existing VMs must be stopped (deallocated) and started again before the change takes effect (Step 2). |
+| `curl https://www.fortinet.com` succeeds from a spoke VM | The VM has a public IP, or its subnet allows default outbound access. Open the VM's network interface and dissociate the public IP (Step 3). In the VNet's **Settings → Subnets**, open the subnet and select **Enable private subnet (no default outbound access)**. Existing VMs must be stopped (deallocated) and started again before the change takes effect (Step 2). |
 
 To see the routes a spoke VM uses, open its network interface and choose **Help → Effective routes**. In this lab it shows the VNet's own range and the hub `10.100.0.0/16` through **VNet peering**. Traffic to the other spokes matches the system route `10.0.0.0/8` with next hop **None**, which drops it.
 

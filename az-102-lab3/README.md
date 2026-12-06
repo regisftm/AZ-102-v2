@@ -9,9 +9,10 @@ In this lab you make FortiGate the next hop for every spoke:
 - **Part 1:** one **route table** per spoke, each with a default route (`0.0.0.0/0`) to the Internal Load Balancer at `10.100.2.4`, associated with the spoke's subnet
 - **Part 2:** a check of the routes each VM now uses, and tests that show traffic reaching FortiGate and being dropped there, because FortiGate has no route back to the spokes and no policy yet
 
-**Prerequisites:** Lab 2 completed, plus `<FGT-A-MGMT-IP>`, the FortiGate password and the VM password.
+**Prerequisites:** Lab 2 completed, plus `<FGT-A-MGMT-IP>`, the FortiGate password and the VM password. For the full list, see [What You Need](../README.md#what-you-need).
 
 ![REFERENCE ARCHITECTURE: THREE SPOKE ROUTE TABLES WITH A DEFAULT ROUTE TO THE INTERNAL LOAD BALANCER](images/reference-architecture-lab3.png)
+<!-- TODO: verify retake screenshot: each spoke shows a /24 route (10.101.1.0/24, 10.102.1.0/24, 10.103.1.0/24 → 10.100.2.4) that Lab 3 doesn't create; VM labels rw-az102-vm-fe-1/2 should be rw-az102-vm-frontend-1/2; typo rw-az102-subnet-dabase should be rw-az102-subnet-database; the FortiGate port IPs (.4/.5/.6) are shown, against decision D -->
 
 ---
 
@@ -22,8 +23,9 @@ In this lab you make FortiGate the next hop for every spoke:
 A route table is a list of user-defined routes (UDRs) that you attach to one or more subnets. Azure applies it to every VM in those subnets, in addition to the system routes it creates on its own. Right now the spokes use only system routes, which send Internet traffic towards Azure's Internet edge and know nothing about FortiGate. Without a route table, FortiGate never sees spoke traffic and can't inspect it. You create one route table per spoke, so each tier can later get its own routes.
 
 1. **Start creating the route table:**
-   - In the search bar, type `Route tables` and choose **Route tables**.
-   - Choose **+ Create**.
+   - In the home page click **+ Create a resource**
+   - In the search bar, type `Route tables` and choose **Route tables** tile.
+   - Choose **Create**.
 
    ![CREATE A ROUTE TABLE](images/step1.1.gif)
 
@@ -37,11 +39,13 @@ A route table is a list of user-defined routes (UDRs) that you attach to one or 
    | **Instance details** | |
    | Name | `rw-az102-rt-frontend` |
    | Propagate gateway routes | **No** |
-   | Enable peering routes (Preview) | `checked` (default) |
-   | Region | **Canada Central** |
-
+   | Enable peering routes (Preview) | **Selected** (default) |
+   | Region | **(Canada) Canada Central** |
 
    ![ROUTE TABLE BASICS](images/step1.2.png)
+
+> [!IMPORTANT]
+> Leave **Enable peering routes (Preview)** selected. Clearing it removes the spoke's peering route to the hub (`10.100.0.0/16`), so replies to FortiGate follow the default route and loop back through the ILB instead of returning over the peering.
 
 3. **Create it:**
    - Choose **Review + create**, then **Create**.
@@ -85,11 +89,11 @@ The default route, `0.0.0.0/0`, matches every destination that no more specific 
 > Enter exactly `10.100.2.4`, the Internal Load Balancer's frontend IP from Lab 1. Don't use a FortiGate `port2` address: that route would stop working as soon as the other FortiGate became primary.
 
 > [!NOTE]
-> The pane reminds you to enable IP forwarding on the virtual appliance. The FortiGate template already enables it on every FortiGate network interface.
+> The pane reminds you to enable IP forwarding on the virtual appliance. The FortiGate template already enables it on every FortiGate network interface. <!-- TODO: verify that IP forwarding is enabled on all six FortiGate network interfaces after deployment -->
 
 **Check:**
 
-- [x] **Settings → Routes** lists `rw-az102-route-default` with **Address prefix** `0.0.0.0/0`, **Next hop type** **Virtual appliance** and next hop `10.100.2.4`.
+- [x] **Settings → Routes** lists `rw-az102-route-default` with **Address prefix** `0.0.0.0/0`, **Next hop type** **Virtual appliance** and next hop `10.100.2.4`. <!-- TODO: verify the column labels in the Routes list -->
 - [x] **Settings → Subnets** is still empty: the route doesn't apply to any VM yet.
 
 ---
@@ -160,7 +164,7 @@ Effective routes are the routes Azure actually applies to a network interface: y
 
 1. **Check the frontend route table's effective routes:**
    - In `rw-az102-rt-frontend`, choose **Help → Effective routes**.
-   - In **Subnet**, select `rw-az102-subnet-frontend`. In **Network interface**, select one **Network interface** (any).
+   - In **Subnet**, select `rw-az102-subnet-frontend`. In **Network interface**, select the network interface whose name starts with `rw-az102-vm-frontend-1`.
    - Confirm that the list includes these routes:
 
      | Source | State | Address Prefixes | Next Hop Type | Next Hop IP Address | User Defined Route Name |
@@ -173,7 +177,7 @@ Effective routes are the routes Azure actually applies to a network interface: y
    ![EFFECTIVE ROUTES OF THE FRONTEND ROUTE TABLE](images/step5.1.png)
 
 2. **Check a backend and a database VM:**
-   - Open `rw-az102-vm-backend` and choose **Networking → Network settings**, then select its network interface.
+   - Open `rw-az102-vm-backend` and choose **Networking → Network settings**, then select its network interface. <!-- TODO: verify the Networking → Network settings path and that step5.2.gif shows it -->
    - In the network interface, choose **Help → Effective routes**.
    - Repeat for `rw-az102-vm-database`.
 
@@ -314,13 +318,15 @@ Before moving to Lab 4, confirm:
 | A spoke VM can still reach the Internet or another spoke | The route table isn't associated with its subnet, or the VM has a public IP (Step 3, and Lab 2, Step 3). |
 | The **User** route shows a next hop other than `10.100.2.4` | Select the route in **Settings → Routes**, correct the **Next hop address** to `10.100.2.4`, and save the change (Step 2). |
 | FortiGate can no longer ping a spoke VM | Check the hub peerings are still **Connected** (Lab 2, Step 7). The `10.100.0.0/16` peering route must appear in the VM's effective routes (Step 5). |
-| The route table doesn't appear in the **Associate subnet** list of VNets | The route table and the VNet must be in the same region. Delete the route table and create it again in **Canada Central** (Step 1). |
+| The spoke VNet doesn't appear in the **Virtual network** list of the **Associate subnet** pane | The route table and the VNet must be in the same region. Delete the route table and create it again in **Canada Central** (Step 1). |
 
 To see whether spoke traffic reaches FortiGate, run this in the FortiGate A CLI console while you repeat a test from a spoke VM, then press **Ctrl+C**:
 
 ```text
 diagnose sniffer packet port2 "host 10.101.1.4" 4
 ```
+
+<!-- TODO: verify the diagnose sniffer packet syntax and output on 8.0.3 -->
 
 Packets from `10.101.1.4` on `port2` with no reply mean the route works and FortiGate is dropping the traffic, because it has no route back to the spoke and no policy yet. That is the expected state at the end of this lab.
 
