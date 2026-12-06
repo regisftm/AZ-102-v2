@@ -12,7 +12,6 @@ In this lab you make FortiGate the next hop for every spoke:
 **Prerequisites:** Lab 2 completed, plus `<FGT-A-MGMT-IP>`, the FortiGate password and the VM password.
 
 ![REFERENCE ARCHITECTURE: THREE SPOKE ROUTE TABLES WITH A DEFAULT ROUTE TO THE INTERNAL LOAD BALANCER](images/reference-architecture-lab3.png)
-<!-- TODO: verify retake screenshot: diagram shows 4 NICs per FortiGate, the HAMgmt subnet, Protected at 10.100.5.0/24, the old resource names, and a 10.10x.1.0/24 route in every route table (in this workshop only the optional Lab 4, Step 8 adds such a route, to the frontend table only) -->
 
 ---
 
@@ -27,7 +26,6 @@ A route table is a list of user-defined routes (UDRs) that you attach to one or 
    - Choose **+ Create**.
 
    ![CREATE A ROUTE TABLE](images/step1.1.gif)
-   <!-- TODO: verify retake screenshot: starts from Redwood-Frontend-RG; this lab starts from the Route tables service page -->
 
 2. **Fill in the Basics tab:**
 
@@ -37,12 +35,13 @@ A route table is a list of user-defined routes (UDRs) that you attach to one or 
    | Subscription | Your workshop subscription |
    | Resource group | `rw-az102-rg-frontend` |
    | **Instance details** | |
-   | Region | **Canada Central** |
    | Name | `rw-az102-rt-frontend` |
    | Propagate gateway routes | **No** |
+   | Enable peering routes (Preview) | `checked` (default) |
+   | Region | **Canada Central** |
+
 
    ![ROUTE TABLE BASICS](images/step1.2.png)
-   <!-- TODO: verify retake screenshot: shows the old names Redwood-Frontend-RG and Redwood-Frontend-RT -->
 
 3. **Create it:**
    - Choose **Review + create**, then **Create**.
@@ -81,7 +80,6 @@ The default route, `0.0.0.0/0`, matches every destination that no more specific 
    - Choose **Add**.
 
    ![ADD THE DEFAULT ROUTE](images/step2.2.png)
-   <!-- TODO: verify retake screenshot: shows the old names Redwood-Frontend-RT and Default-to-FortiGate -->
 
 > [!IMPORTANT]
 > Enter exactly `10.100.2.4`, the Internal Load Balancer's frontend IP from Lab 1. Don't use a FortiGate `port2` address: that route would stop working as soon as the other FortiGate became primary.
@@ -114,7 +112,6 @@ A route table does nothing until it is associated with a subnet. Association is 
    - Choose **OK**.
 
    ![ASSOCIATE THE ROUTE TABLE WITH THE FRONTEND SUBNET](images/step3.2.png)
-   <!-- TODO: verify retake screenshot: shows the old names Redwood-Frontend-RT, Redwood-Frontend-VNet and the subnet Protected -->
 
 **Check:**
 
@@ -148,7 +145,7 @@ The backend and database spokes need the same default route, each in its own rou
 
 **Check:**
 
-- [x] The **Route tables** list shows three tables: `rw-az102-rt-frontend`, `-rt-backend` and `-rt-database`, each with **Associated with** showing one subnet. <!-- TODO: verify the column names in the Route tables list -->
+- [x] The **Route tables** list shows the three tables: `rw-az102-rt-frontend`, `-rt-backend` and `-rt-database`, each in its resource group.
 - [x] Each table has one route: `0.0.0.0/0` → `10.100.2.4`.
 
 ---
@@ -163,7 +160,7 @@ Effective routes are the routes Azure actually applies to a network interface: y
 
 1. **Check the frontend route table's effective routes:**
    - In `rw-az102-rt-frontend`, choose **Help → Effective routes**.
-   - In **Subnet**, select `rw-az102-subnet-frontend`. In **Network interface**, select the interface of `rw-az102-vm-frontend-1`.
+   - In **Subnet**, select `rw-az102-subnet-frontend`. In **Network interface**, select one **Network interface** (any).
    - Confirm that the list includes these routes:
 
      | Source | State | Address Prefixes | Next Hop Type | Next Hop IP Address | User Defined Route Name |
@@ -174,7 +171,6 @@ Effective routes are the routes Azure actually applies to a network interface: y
      | User | **Active** | `0.0.0.0/0` | Virtual appliance | `10.100.2.4` | `rw-az102-route-default` |
 
    ![EFFECTIVE ROUTES OF THE FRONTEND ROUTE TABLE](images/step5.1.png)
-   <!-- TODO: verify retake screenshot: shows the old names Redwood-Frontend-RT, Protected, redwood-frontend-vm-2495 and Default-to-FortiGate -->
 
 2. **Check a backend and a database VM:**
    - Open `rw-az102-vm-backend` and choose **Networking → Network settings**, then select its network interface.
@@ -182,7 +178,6 @@ Effective routes are the routes Azure actually applies to a network interface: y
    - Repeat for `rw-az102-vm-database`.
 
    ![EFFECTIVE ROUTES FROM A VM'S NETWORK INTERFACE](images/step5.2.gif)
-   <!-- TODO: verify retake screenshot: shows the old VM and route names -->
 
 **Check:**
 
