@@ -13,7 +13,7 @@ In this lab you build the three spokes of the hub-and-spoke design:
 **Prerequisites:** Lab 1 completed, plus `<FGT-A-MGMT-IP>` and the FortiGate password you recorded in Lab 1, and the Basv2 vCPU quota described in [What You Need](../README.md#what-you-need).
 
 ![REFERENCE ARCHITECTURE: HUB VNET PEERED TO THE FRONTEND, BACKEND AND DATABASE SPOKE VNETS](images/reference-architecture-lab2.png)
-<!-- TODO: verify retake screenshot: VM labels rw-az102-vm-fe-1/2 should be rw-az102-vm-frontend-1/2, typo rw-az102-subnet-dabase should be rw-az102-subnet-database, and the FortiGate port IPs (.4/.5/.6) are shown, against decision D -->
+<!-- TODO: verify retake screenshot: typo rw-az102-subnet-dabase should be rw-az102-subnet-database, and the FortiGate port IPs (.4/.5/.6) are shown, against decision D -->
 
 ---
 

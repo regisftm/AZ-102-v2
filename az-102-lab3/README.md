@@ -12,7 +12,7 @@ In this lab you make FortiGate the next hop for every spoke:
 **Prerequisites:** Lab 2 completed, plus `<FGT-A-MGMT-IP>`, the FortiGate password and the VM password. For the full list, see [What You Need](../README.md#what-you-need).
 
 ![REFERENCE ARCHITECTURE: THREE SPOKE ROUTE TABLES WITH A DEFAULT ROUTE TO THE INTERNAL LOAD BALANCER](images/reference-architecture-lab3.png)
-<!-- TODO: verify retake screenshot: each spoke shows a /24 route (10.101.1.0/24, 10.102.1.0/24, 10.103.1.0/24 → 10.100.2.4) that Lab 3 doesn't create; VM labels rw-az102-vm-fe-1/2 should be rw-az102-vm-frontend-1/2; typo rw-az102-subnet-dabase should be rw-az102-subnet-database; the FortiGate port IPs (.4/.5/.6) are shown, against decision D -->
+<!-- TODO: verify retake screenshot: each spoke shows a /24 route (10.101.1.0/24, 10.102.1.0/24, 10.103.1.0/24 → 10.100.2.4) that Lab 3 doesn't create; typo rw-az102-subnet-dabase should be rw-az102-subnet-database; the FortiGate port IPs (.4/.5/.6) are shown, against decision D -->
 
 ---
 
