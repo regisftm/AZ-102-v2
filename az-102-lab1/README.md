@@ -7,13 +7,12 @@
 In this lab you build the hub that every later lab depends on:
 
 - **Part 1:** a resource group and the **hub VNet** (`10.100.0.0/16`) with four subnets
-- **Part 2:** two FortiGate-VMs in an **Active-Passive HA cluster**, with an **External Load Balancer** for Internet traffic and an **Internal Load Balancer** (`10.100.2.4`) for traffic from the spokes
+- **Part 2:** two FortiGate-VMs in an **Active-Passive HA cluster**, with an **External Load Balancer** for Internet traffic and an **Internal Load Balancer** for traffic from the spokes
 - **Part 3:** a check that the cluster has formed, that configuration syncs, and that the load balancers send traffic to the primary unit
 
 **Prerequisites:** the Azure subscription, role and quotas, and the two FortiFlex tokens described in [What You Need](../README.md#what-you-need).
 
 ![REFERENCE ARCHITECTURE: HUB VNET WITH FORTIGATE A AND B, ELB AND ILB](images/reference-architecture-lab1.png)
-<!-- TODO: verify retake screenshot: diagram shows 4 NICs per FortiGate, the HAMgmt subnet with the management public IPs, and the old resource names; it should show 3 NICs, management public IPs on port3 in the HA sync subnet, and rw-az102 names -->
 
 ---
 
@@ -69,7 +68,6 @@ A resource group is a container that holds related Azure resources and lets you 
    | Region | **(Canada) Canada Central** |
 
    ![CREATE A RESOURCE GROUP](images/step1.2.png)
-   <!-- TODO: verify retake screenshot: shows the old name Redwood-Hub-RG -->
 
 3. **Create it:**
    - Choose **Review + create**, then **Create**.
@@ -83,7 +81,7 @@ A resource group is a container that holds related Azure resources and lets you 
 
 ## Step 2: Create the Hub Virtual Network
 
-A virtual network (VNet) is Redwood's private network in Azure. The hub VNet holds the FortiGates and is the centre that every spoke VNet connects to in Lab 2. FortiGate needs one subnet per interface: **External** for `port1` (Internet side), **Internal** for `port2` (spoke side), and **HA sync** for `port3`, which carries both HA traffic and management. A fourth subnet, **Protected**, is required by the template. Without these subnets the FortiGate deployment in Step 5 has nowhere to place its interfaces.
+A virtual network (VNet) is Redwood's private network in Azure. The hub VNet holds the FortiGates and is the centre that every spoke VNet connects to in Lab 2. FortiGate needs one subnet per interface: **External** for `port1` (Internet side), **Internal** for `port2` (spoke side), and **HA sync** for `port3`, which carries both HA traffic and management. A fourth subnet, **Protected**, is required by the template. Without these subnets the FortiGate deployment in Step 5 with create new VNet and subnets to place its interfaces.
 
 1. **Start creating the VNet:**
    - In the search bar, type `Virtual networks` and choose **Virtual networks**.
@@ -103,7 +101,6 @@ A virtual network (VNet) is Redwood's private network in Azure. The hub VNet hol
    - Choose **Next**. On the **Security** tab, leave every option at its default and choose **Next** again.
 
    ![CREATE VIRTUAL NETWORK: BASICS](images/step2.2.png)
-   <!-- TODO: verify retake screenshot: shows the old names Redwood-Hub-RG and Redwood-Hub-VNet -->
 
 3. **Set the address space and subnets:**
    - On the **IP addresses** tab, set the IPv4 address space to `10.100.0.0/16`. <!-- TODO: verify the tab label (the source screenshot shows "Address space"; the source text says "IP addresses") -->
@@ -111,14 +108,13 @@ A virtual network (VNet) is Redwood's private network in Azure. The hub VNet hol
    - Choose **+ Add a subnet** and add the four subnets below, one at a time. For each one, enter the **Name**, **Starting address** and **Subnet size**, then choose **Add**. <!-- TODO: verify the field labels in the Add a subnet pane -->
 
      | Name | Starting address | Subnet size | Used by |
-     | --- | --- | --- | --- |
+     | --- | --- | --- | --- | --- |
      | `rw-az102-subnet-external` | `10.100.1.0` | **/24 (256 addresses)** | `port1` |
      | `rw-az102-subnet-internal` | `10.100.2.0` | **/24 (256 addresses)** | `port2` and the Internal Load Balancer |
      | `rw-az102-subnet-hasync` | `10.100.3.0` | **/24 (256 addresses)** | `port3` (HA sync and management) |
      | `rw-az102-subnet-protected` | `10.100.4.0` | **/24 (256 addresses)** | Not used in this workshop |
 
    ![HUB VNET SUBNETS](images/step2.3.png)
-   <!-- TODO: verify retake screenshot: shows five subnets (a separate HAMgmt subnet at 10.100.4.0/24 and Protected at 10.100.5.0/24) and the old subnet names -->
 
 > [!IMPORTANT]
 > Use these exact ranges. The Internal Load Balancer takes `10.100.2.4` from the internal subnet, and the routes in Labs 3 and 4 point to it.
@@ -153,7 +149,10 @@ Fortinet publishes an Azure Marketplace template, **Active-Passive HA with ELB/I
 1. **Open the FortiGate offer:**
    - In the search bar, type `Marketplace` and choose **Marketplace**.
    - Search for `FortiGate` and select **Fortinet FortiGate Next-Generation Firewall** (publisher **Fortinet**).
-   - Choose **Create**, then select **Active-Passive HA with ELB/ILB**.
+   - Choose the **Subscription** then for the **Plan** select **Active-Passive HA with ELB/ILB**.
+   - Click **Create**.
+
+   ![MARKETPLACE](images/step3.1.png)
 
 2. **Fill in the Basics tab:**
 
@@ -164,7 +163,7 @@ Fortinet publishes an Azure Marketplace template, **Active-Passive HA with ELB/I
    | Resource group | `rw-az102-rg-hub` |
    | **Instance details** | |
    | Region | **Canada Central** |
-   | Fortigate-VM License Type <!-- TODO: verify the on-screen position of this field on the Basics tab --> | **Bring Your Own License or FortiFlex** |
+   | Fortigate-VM License Type | **Bring Your Own License or FortiFlex** |
    | FortiGate VM instance Architecture | **X64 - Intel / AMD based processors \| Gen2 VM FortiGate 7.4 - 8.0+** |
    | FortiGate administrative username | `fortiuser` |
    | FortiGate password | A password you choose |
@@ -172,7 +171,6 @@ Fortinet publishes an Azure Marketplace template, **Active-Passive HA with ELB/I
    | FortiGate Name Prefix | `rw-az102` |
 
    ![FORTIGATE HA BASICS TAB](images/step3.2.png)
-   <!-- TODO: verify retake screenshot: shows the prefix Redwood-Hub, the architecture option "Gen2 VM FortiGate 7.6+", and no Fortigate-VM License Type field -->
 
    - The password must be at least 12 characters long, use at least three of these groups (lowercase, uppercase, digits, special characters), and must not contain `\` or `-`. Write it down: you sign in to both FortiGates with it in every lab.
 
@@ -195,7 +193,7 @@ The Instance tab decides what each FortiGate runs on and how it is licensed. `St
    | Parameter | Value |
    | --- | --- |
    | **Instance Type x64 Generation 2** | |
-   | FortiGate Image Version | **7.6.9** |
+   | FortiGate Image Version | **8.0.3** |
    | Size | **Standard_D2ls_v7** (choose **Change size** to pick it) |
    | **Virtual Machine Security** | |
    | Virtual Machine Security Type | **Standard** |
@@ -208,8 +206,8 @@ The Instance tab decides what each FortiGate runs on and how it is licensed. `St
    | FortiGate A FortiFlex | Your first FortiFlex token |
    | FortiGate B FortiFlex | Your second FortiFlex token |
 
-   ![FORTIGATE HA INSTANCE TAB](images/step4.1.png)
-   <!-- TODO: verify retake screenshot: shows version 7.6.6, size D8alds v6, and no HA Port Mode or Virtual Machine Security Type fields -->
+   ![FORTIGATE HA INSTANCE TAB](images/step4.1a.png)  
+   ![FORTIGATE HA INSTANCE TAB](images/step4.1b.png)
 
 > [!IMPORTANT]
 > Choose the **3-NIC** HA port mode. The other modes add a fourth interface for management, and `Standard_D2ls_v7` supports at most three network interfaces. The rest of the workshop also assumes that management runs on `port3`.
@@ -246,13 +244,13 @@ The Networking tab tells the template which subnet each FortiGate interface goes
    | External Subnet | `rw-az102-subnet-external` |
    | Internal subnet | `rw-az102-subnet-internal` |
    | HA Sync subnet | `rw-az102-subnet-hasync` |
-   | HA Management subnet | Leave it at its default. An info box says that it won't be used in 3-NIC mode. <!-- TODO: verify whether the field must hold a value in 3-NIC mode --> |
+   | HA Management subnet | Leave it at its default. An info box says that it won't be used in 3-NIC mode. |
    | Protected A subnet | `rw-az102-subnet-protected` |
    | **Accelerated networking** | |
    | Accelerated Networking | **Enabled** |
 
-   ![FORTIGATE HA NETWORKING TAB](images/step5.1.png)
-   <!-- TODO: verify retake screenshot: shows the HA Management subnet HAMgmt, the old subnet names, and Accelerated Networking Disabled -->
+   ![FORTIGATE HA NETWORKING TAB](images/step5.1a.png)  
+   ![FORTIGATE HA NETWORKING TAB](images/step5.1b.png)
 
    - Choose **Next**.
 
@@ -269,19 +267,18 @@ The Networking tab tells the template which subnet each FortiGate interface goes
      | FortiGate B management | `rw-az102-fgt-b-mgmt-pip` |
 
    ![FORTIGATE HA PUBLIC IP TAB](images/step5.2.png)
-   <!-- TODO: verify retake screenshot: shows the old public IP names Redwood-Hub-ELB-PIP and Redwood-Hub-FGT-A/B-Mgmt-PIP -->
 
    - Choose **Next**.
 
 3. **Go through the remaining tabs:**
-   - **Public IP Verification:** confirm that no errors are shown, then choose **Next**. <!-- TODO: verify what the Public IP Verification tab shows -->
+   - **Public IP Verification:** confirm that no errors are shown, then choose **Next**. 
    - **Advanced:** leave **Enable Serial Console** at its default (yes). It creates a storage account in the hub resource group for boot diagnostics. Choose **Next**.
    - **Tags:** leave it empty. Choose **Next**.
    - **Post Deployment Info:** read it, then choose **Next**.
 
 4. **Review and create:**
-   - On **Review + create**, wait for **Validation Passed**. <!-- TODO: verify validation banner text -->
-   - Check the summary: resource group `rw-az102-rg-hub`, region **Canada Central**, size **Standard_D2ls_v7**, version **7.6.9**, and the four subnets above.
+   - On **Review + create**, wait for the `Create` buttom to be enabled without any error message.
+   - Check the summary: resource group `rw-az102-rg-hub`, region **Canada Central**, size **Standard_D2ls_v7**, version **8.0.3**, and the four subnets above.
    - Choose **Create**. The deployment takes 5–10 minutes.
 
 **Check:**
@@ -325,6 +322,8 @@ Azure can report a deployment as finished before you have checked what it built.
    - Confirm that it lists **6** network interfaces and the Internal Load Balancer.
    - Confirm that the Internal Load Balancer's IP address is `10.100.2.4`.
 
+   ![CONNECT DEVICES DETAILS](images/step6.2.png)
+
 3. **Record the management IPs:**
    - Open `rw-az102-rg-hub` and select each public IP below. Copy its **IP address** from the **Overview** page.
 
@@ -360,10 +359,9 @@ FortiGate Clustering Protocol (FGCP) is the protocol two FortiGates use to form 
 2. **Check the system information:**
    - Go to **Dashboard → Status**.
    - In the **System Information** widget, confirm the **Hostname**, **Serial number** and **Firmware**.
-   - In the **Virtual Machine** widget, confirm that the VM licence is valid. FortiGate A downloads it from FortiFlex at first boot, using the token you entered in Step 4. <!-- TODO: verify the widget name and the text it shows for a valid FortiFlex VM licence in FortiOS 7.6.9 -->
+   - In the **Virtual Machine** widget, confirm that the VM licence is valid. FortiGate A downloads it from FortiFlex at first boot, using the token you entered in Step 4.
 
    ![FORTIGATE A DASHBOARD](images/step7.2.png)
-   <!-- TODO: verify retake screenshot: shows hostname Redwood-Hub-FGT-A and firmware v7.6.4 -->
 
 3. **Add the HA Status widget:**
    - Choose **+ Add widget**.
@@ -371,7 +369,6 @@ FortiGate Clustering Protocol (FGCP) is the protocol two FortiGates use to form 
    - In the **HA Status** widget, confirm the mode and the role of each unit.
 
    ![HA STATUS WIDGET](images/step7.3.gif)
-   <!-- TODO: verify retake screenshot: shows the old hostnames Redwood-Hub-FGT-A/B and FortiOS 7.6.4 -->
 
 > [!NOTE]
 > The cluster can take 2–3 minutes to form after the deployment finishes. If the widget shows only one member, wait 3 minutes and refresh the page.
@@ -402,11 +399,10 @@ FortiGate Clustering Protocol (FGCP) is the protocol two FortiGates use to form 
      | Management Interface Reservation | Enabled, interface `port3` |
 
    ![FORTIGATE A HA SETTINGS](images/step7.5.gif)
-   <!-- TODO: verify retake screenshot: shows Management Interface Reservation on port4 and FortiOS 7.6.4 -->
 
 **Check:**
 
-- [x] **Firmware** starts with **v7.6.9**, the VM licence shows as valid, and the top bar shows **HA: Primary**. <!-- TODO: verify recheck on 7.6.9 (confirmed on 7.6.4) -->
+- [x] **Firmware** starts with **v8.0.3**, the VM licence shows as valid, and the top bar shows **HA: Primary**.
 - [x] **HA Status** shows **Active-Passive** with `rw-az102-fgt-a` as **Primary** and `rw-az102-fgt-b` as **Secondary**.
 - [x] **Network → Interfaces** lists `port1`, `port2` and `port3` only.
 
@@ -419,11 +415,11 @@ FortiGate B is the secondary unit: it processes no traffic, but it holds a copy 
 1. **Open FortiGate B:**
    - In a new browser tab, go to `https://<FGT-B-MGMT-IP>` and sign in with the same username and password.
    - Add the **HA Status** widget as in Step 7.
-   - In the **Virtual Machine** widget, confirm that FortiGate B's VM licence is valid too. It uses the second token. <!-- TODO: verify the widget name and valid-licence text, as in Step 7 -->
+   - In the **Virtual Machine** widget, confirm that FortiGate B's VM licence is valid too. It uses the second token.
 
 2. **Change two settings on FortiGate A:**
    - In the FortiGate A tab, go to **System → Settings**.
-   - Change **Time zone** to your local time zone, and **Idle timeout** to `120` minutes. <!-- TODO: verify the exact labels of the Time zone and Idle timeout fields in FortiOS 7.6.9 -->
+   - Change **Time zone** to your local time zone, and **Idle timeout** to `120` minutes.
    - Choose **Apply**.
 
 3. **Confirm the change on FortiGate B:**
@@ -432,7 +428,7 @@ FortiGate B is the secondary unit: it processes no traffic, but it holds a copy 
 
 **Check:**
 
-- [x] FortiGate B's top bar shows **HA: Secondary**, and its VM licence shows as valid. <!-- TODO: verify the top-bar text on the secondary unit -->
+- [x] FortiGate B's top bar shows **HA: Secondary**, and its VM licence shows as valid.
 - [x] FortiGate B shows the time zone and idle timeout you set on FortiGate A, without you changing them there.
 
 > [!TIP]
@@ -450,7 +446,6 @@ A health probe is a check that a load balancer sends to each backend to decide w
    - In the diagram, select each FortiGate to see its health status.
 
    ![EXTERNAL LOAD BALANCER INSIGHTS](images/step9.1.png)
-   <!-- TODO: verify retake screenshot: shows the old names Redwood-Hub-externalloadbalancer and Redwood-Hub-FGT-A/B -->
 
 2. **Repeat for the Internal Load Balancer:**
    - Open `rw-az102-internalloadbalancer` and choose **Monitoring → Insights**.
@@ -477,15 +472,16 @@ The ILB's **HA ports** rule forwards every protocol and port. It only exists on 
 1. FortiGate B stops receiving heartbeats from FortiGate A on `port3` and becomes primary.
 2. FortiGate B starts answering the TCP 8008 probe, and FortiGate A stops.
 3. After two failed probes (5 seconds apart), each load balancer marks FortiGate A unhealthy and sends new traffic to FortiGate B.
-4. Because session pickup is enabled, FortiGate B already has the session table. Sessions that FortiGate doesn't source-NAT, such as east-west traffic between spokes, can continue. Internet sessions don't: they were source-NATed to FortiGate A's `port1` address, which FortiGate B doesn't have, so they must start again. <!-- TODO: verify by testing failover -->
+4. Because session pickup is enabled, FortiGate B already has the session table. Sessions that FortiGate doesn't source-NAT, such as east-west traffic between spokes, can continue. Internet sessions don't: they were source-NATed to FortiGate A's `port1` address, which FortiGate B doesn't have, so they must start again.
 
 What FGCP keeps in sync between the two units:
 
 - **Configuration:** every change made on the primary, including policies, routes and objects
-- **Sessions (because session pickup is enabled):** firewall sessions and their NAT translations. IPsec VPN tunnels are synchronized as well. <!-- TODO: verify -->
-- **Not synchronized by default:** SSL VPN sessions, DHCP leases and each unit's own settings, such as its hostname, HA priority and management interface <!-- TODO: verify the list of non-synchronized items for FortiOS 7.6.9 -->
+- **Sessions (because session pickup is enabled):** TCP, UDP and ICMP firewall sessions and their NAT translations. Expectation sessions are not synchronized (`session-pickup-expectation` is disabled), and proxy-based inspection sessions generally don't survive a failover.
+- **IPsec:** security associations are synchronized, independently of session pickup.
+- **Not synchronized:** SSL VPN sessions, and each unit's own settings, such as hostname, HA device priority and reserved HA management interface settings
 
-You measure the total failover time in Lab 5. <!-- TODO: verify failover time on Standard_D2ls_v7 (source expected 15 seconds or less) -->
+You measure the total failover time in Lab 5.
 </details>
 
 ---
@@ -496,7 +492,7 @@ Before moving to Lab 2, confirm:
 
 - [ ] `rw-az102-vnet-hub` (`10.100.0.0/16`) has four subnets: `10.100.1.0/24`, `10.100.2.0/24`, `10.100.3.0/24` and `10.100.4.0/24`, in **Canada Central**
 - [ ] The Internal Load Balancer `rw-az102-internalloadbalancer` has the frontend IP `10.100.2.4`
-- [ ] You can sign in to both FortiGates, which run FortiOS **7.6.9** with three ports each and a valid VM licence
+- [ ] You can sign in to both FortiGates, which run FortiOS **8.0.3** with three ports each and a valid VM licence
 - [ ] **HA Status** shows **Active-Passive**, with FortiGate A as **Primary** and FortiGate B as **Secondary**
 - [ ] Configuration made on FortiGate A appears on FortiGate B
 - [ ] You have recorded `<FGT-A-MGMT-IP>`, `<FGT-B-MGMT-IP>` and the FortiGate password
@@ -506,10 +502,10 @@ Before moving to Lab 2, confirm:
 | Issue | Solution |
 | --- | --- |
 | The **Size** list doesn't offer `Standard_D2ls_v7`, or validation reports a quota error | Check the Dlsv7 vCPU quota in Canada Central ([What You Need](../README.md#what-you-need)) and request an increase. |
-| A FortiGate never becomes reachable, and its serial console shows **Missing driver for network device** | The VM uses the MANA adapter but can't use it. Delete `rw-az102-rg-hub` and repeat this lab with version **7.6.9** and **Accelerated Networking** **Enabled** (Steps 4 and 5). Open the serial console from the VM's **Help → Serial console**. |
+| A FortiGate never becomes reachable, and its serial console shows **Missing driver for network device** | The VM uses the MANA adapter but can't use it. Delete `rw-az102-rg-hub` and repeat this lab with version **8.0.3** and **Accelerated Networking** **Enabled** (Steps 4 and 5). Open the serial console from the VM's **Help → Serial console**. |
 | The browser can't reach `https://<FGT-A-MGMT-IP>` | Wait 3–5 minutes after the deployment for FortiOS to finish booting. Confirm that you used the management IP from `rw-az102-fgt-a-mgmt-pip`, not the load balancer's `rw-az102-fgt-pip` (Step 6). |
 | **HA Status** shows only one member or **Standalone**, or a setting changed on FortiGate A doesn't appear on FortiGate B | Wait 5 minutes and refresh. Confirm that both VMs are **Running**, that both `port3` interfaces have addresses in `10.100.3.0/24`, and that both units run the same firmware. Make changes only on the primary (Steps 7 and 8). |
-| A FortiGate shows an invalid or missing VM licence | The FortiFlex token was invalid, already used by another VM, or entered for both units. FortiCare error 57 means the token is invalid; error 58 means it is already used. Ask your instructor for a new or reactivated token, then apply it from the FortiGate CLI with `execute vm-license <token>`. The FortiGate reboots to apply the licence; if it's the primary, the cluster fails over (Steps 4, 7 and 8). <!-- TODO: verify on 7.6.9 --> |
+| A FortiGate shows an invalid or missing VM licence | The FortiFlex token was invalid, already used by another VM, or entered for both units. FortiCare error 57 means the token is invalid; error 58 means it is already used. Ask your instructor for a new or reactivated token, then apply it from the FortiGate CLI with `execute vm-license <token>`. The FortiGate reboots to apply the licence; if it's the primary, the cluster fails over (Steps 4, 7 and 8). <!-- TODO: verify on 8.0.3 --> |
 | Both FortiGates show as unhealthy in the load balancer insights | Confirm that `port1` and `port2` have **Probe Response** in their administrative access (Step 7), and that the cluster has a primary. |
 | The Internal Load Balancer's IP isn't `10.100.2.4` | The template takes the address from the internal subnet's range. Check that `rw-az102-subnet-internal` is `10.100.2.0/24` and was mapped to **Internal subnet**. If not, delete `rw-az102-rg-hub` and repeat this lab (Steps 2 and 5). |
 
