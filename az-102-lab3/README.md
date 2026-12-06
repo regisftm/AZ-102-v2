@@ -12,7 +12,6 @@ In this lab you make FortiGate the next hop for every spoke:
 **Prerequisites:** Lab 2 completed, plus `<FGT-A-MGMT-IP>`, the FortiGate password and the VM password. For the full list, see [What You Need](../README.md#what-you-need).
 
 ![REFERENCE ARCHITECTURE: THREE SPOKE ROUTE TABLES WITH A DEFAULT ROUTE TO THE INTERNAL LOAD BALANCER](images/reference-architecture-lab3.png)
-<!-- TODO: verify retake screenshot: each spoke shows a /24 route (10.101.1.0/24, 10.102.1.0/24, 10.103.1.0/24 → 10.100.2.4) that Lab 3 doesn't create; typo rw-az102-subnet-dabase should be rw-az102-subnet-database; the FortiGate port IPs (.4/.5/.6) are shown, against decision D -->
 
 ---
 
@@ -89,11 +88,11 @@ The default route, `0.0.0.0/0`, matches every destination that no more specific 
 > Enter exactly `10.100.2.4`, the Internal Load Balancer's frontend IP from Lab 1. Don't use a FortiGate `port2` address: that route would stop working as soon as the other FortiGate became primary.
 
 > [!NOTE]
-> The pane reminds you to enable IP forwarding on the virtual appliance. The FortiGate template already enables it on every FortiGate network interface. <!-- TODO: verify that IP forwarding is enabled on all six FortiGate network interfaces after deployment -->
+> The pane reminds you to enable IP forwarding on the virtual appliance. The FortiGate template already enables it on every FortiGate network interface.
 
 **Check:**
 
-- [x] **Settings → Routes** lists `rw-az102-route-default` with **Address prefix** `0.0.0.0/0`, **Next hop type** **Virtual appliance** and next hop `10.100.2.4`. <!-- TODO: verify the column labels in the Routes list -->
+- [x] **Settings → Routes** lists `rw-az102-route-default` with **Address prefix** `0.0.0.0/0`, **Next hop type** **Virtual appliance** and next hop `10.100.2.4`.
 - [x] **Settings → Subnets** is still empty: the route doesn't apply to any VM yet.
 
 ---
@@ -120,7 +119,7 @@ A route table does nothing until it is associated with a subnet. Association is 
 **Check:**
 
 - [x] **Settings → Subnets** lists `rw-az102-subnet-frontend` with **Address range** `10.101.1.0/24`.
-- [x] In `rw-az102-vnet-frontend`, **Settings → Subnets** shows `rw-az102-rt-frontend` as the subnet's route table. <!-- TODO: verify the route table column label in the VNet's Subnets list -->
+- [x] In `rw-az102-vnet-frontend`, **Settings → Subnets** shows `rw-az102-rt-frontend` as the subnet's route table.
 
 ---
 
@@ -177,7 +176,7 @@ Effective routes are the routes Azure actually applies to a network interface: y
    ![EFFECTIVE ROUTES OF THE FRONTEND ROUTE TABLE](images/step5.1.png)
 
 2. **Check a backend and a database VM:**
-   - Open `rw-az102-vm-backend` and choose **Networking → Network settings**, then select its network interface. <!-- TODO: verify the Networking → Network settings path and that step5.2.gif shows it -->
+   - Open `rw-az102-vm-backend` and choose **Networking → Network settings**, then select its network interface.
    - In the network interface, choose **Help → Effective routes**.
    - Repeat for `rw-az102-vm-database`.
 
@@ -231,7 +230,7 @@ The routes now send spoke traffic to FortiGate, but FortiGate isn't ready for it
    ;; no servers could be reached
    ```
 
-   The query to `1.1.1.1` follows the default route to FortiGate, which drops it: FortiGate has no route back to the spoke yet, and no policy. <!-- TODO: verify with diagnose debug flow (expected: reverse path check fail) -->
+   The query to `1.1.1.1` follows the default route to FortiGate, which drops it: FortiGate has no route back to the spoke yet, and no policy.
 
 3. **Test the other spokes (should fail):**
 
@@ -325,8 +324,6 @@ To see whether spoke traffic reaches FortiGate, run this in the FortiGate A CLI 
 ```text
 diagnose sniffer packet port2 "host 10.101.1.4" 4
 ```
-
-<!-- TODO: verify the diagnose sniffer packet syntax and output on 8.0.3 -->
 
 Packets from `10.101.1.4` on `port2` with no reply mean the route works and FortiGate is dropping the traffic, because it has no route back to the spoke and no policy yet. That is the expected state at the end of this lab.
 

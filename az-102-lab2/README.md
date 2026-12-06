@@ -13,7 +13,6 @@ In this lab you build the three spokes of the hub-and-spoke design:
 **Prerequisites:** Lab 1 completed, plus `<FGT-A-MGMT-IP>` and the FortiGate password you recorded in Lab 1, and the Basv2 vCPU quota described in [What You Need](../README.md#what-you-need).
 
 ![REFERENCE ARCHITECTURE: HUB VNET PEERED TO THE FRONTEND, BACKEND AND DATABASE SPOKE VNETS](images/reference-architecture-lab2.png)
-<!-- TODO: verify retake screenshot: typo rw-az102-subnet-dabase should be rw-az102-subnet-database, and the FortiGate port IPs (.4/.5/.6) are shown, against decision D -->
 
 ---
 
@@ -74,13 +73,13 @@ Each spoke VNet is a separate private network for one tier. Separate VNets mean 
    - Choose **Next**. On the **Security** tab, leave every option at its default and choose **Next** again.
 
 2. **Set the address space and subnet:**
-   - On the **Address space** tab, set the IPv4 address space and subnet the same way you did for the hub in Lab 1, Step 2: delete the `default` subnet, then add one subnet. <!-- TODO: verify the field labels in the Add a subnet pane -->
+   - On the **Address space** tab, set the IPv4 address space and subnet the same way you did for the hub in Lab 1, Step 2: delete the `default` subnet, then add one subnet.
 
      | IPv4 address space | Name | Starting address | Subnet size |
      | --- | --- | --- | --- |
      | `10.101.0.0/16` | `rw-az102-subnet-frontend` | `10.101.1.0` | **/24 (256 addresses)** |
 
-   - In the subnet pane, leave **Enable private subnet (no default outbound access)** **Selected** (default) for new subnets. VMs in the subnet then have no Internet access until FortiGate provides it. <!-- TODO: verify the private subnet option label in the Add a subnet pane and in the subnet's settings (Troubleshooting uses the same label) -->
+   - In the subnet pane, leave **Enable private subnet (no default outbound access)** **Selected** (default) for new subnets. VMs in the subnet then have no Internet access until FortiGate provides it.
    - Choose **Review + create**, then **Create**.
 
 3. **Create the backend and database VNets:**
@@ -111,7 +110,7 @@ The test VMs stand in for Redwood's web, application and database servers. They 
 
 1. **Open the Create a virtual machine form:**
    - In the search bar, type `Virtual machines` and choose **Virtual machines**.
-   - Choose **+ Create**, then **Virtual machine**. <!-- TODO: verify the menu item label (for example "Azure virtual machine") -->
+   - On the Plan select **Virtual machine**, then click **Create**.
 
 2. **Fill in the Basics tab:**
 
@@ -125,7 +124,7 @@ The test VMs stand in for Redwood's web, application and database servers. They 
    | Region | **(Canada) Canada Central** |
    | Availability options | **No infrastructure redundancy required** |
    | Security type | **Standard** |
-   | Image | **Ubuntu Server 24.04 LTS - x64 Gen2** <!-- TODO: verify image dropdown text --> |
+   | Image | **Ubuntu Server 24.04 LTS - x64 Gen2** |
    | VM architecture | **x64** |
    | Size | **Standard_B2ats_v2** (choose **See all sizes** to find it) |
    | **Administrator account** | |
@@ -138,8 +137,6 @@ The test VMs stand in for Redwood's web, application and database servers. They 
 
    - Use the same password for all four VMs and write it down. You sign in to the VMs with it in every remaining lab.
    - Choose **Next: Disks**.
-
-   <!-- TODO: verify screenshot to capture: Basics tab of rw-az102-vm-frontend-1 showing the image and Standard_B2ats_v2 -->
 
 3. **Fill in the Disks tab:**
 
@@ -166,7 +163,7 @@ The test VMs stand in for Redwood's web, application and database servers. They 
 
 5. **Check the Monitoring tab:**
    - Choose **Next** until you reach the **Monitoring** tab.
-   - Leave **Boot diagnostics** at its default, enabled with a managed storage account. The serial console needs it. <!-- TODO: verify the Boot diagnostics option label and default -->
+   - Leave **Boot diagnostics** at its default, enabled with a managed storage account. The serial console needs it.
 
 6. **Create the VM:**
    - Choose **Review + create**. Check that the summary shows size **Standard_B2ats_v2** and no public IP, then choose **Create**.
@@ -259,8 +256,6 @@ VNet peering connects two VNets over the Azure backbone so that resources in eac
    | Allow 'rw-az102-vnet-hub' to receive forwarded traffic from 'rw-az102-vnet-frontend' | **Cleared** (default) |
    | Allow gateway or route server in 'rw-az102-vnet-hub' to forward traffic to the peered virtual network | **Cleared** |
    | Enable 'rw-az102-vnet-hub' to use the peered virtual networks' remote gateway or route server | **Cleared** |
-
-   <!-- TODO: verify the exact wording of the local-side peering labels, which differ from the remote-side labels ("the peered virtual network" vs the VNet name) -->
 
    ![ADD PEERING FORM](images/step6.2.gif)
 
@@ -365,7 +360,6 @@ Peering connects each spoke to the hub, but not to anything else. You prove that
    - When the console connects, press **Enter** and sign in as `azureuser` with the VM password.
 
    ![SERIAL CONSOLE SIGN-IN ON RW-AZ102-VM-FRONTEND-1](images/step9.1.gif)
-   <!-- TODO: verify that step9.1.gif shows the serial console sign-in on rw-az102-vm-frontend-1 -->
 
 2. **Test the other frontend VM (should succeed):**
 
@@ -441,7 +435,7 @@ Before moving to Lab 3, confirm:
 | A peering stays **Initiated** or **Updating** | Wait 2 minutes and choose **Refresh**. Check that the spoke's address space doesn't overlap `10.100.0.0/16` or another spoke. If it still doesn't connect, delete both halves and add the peering again (Steps 6 and 7). |
 | FortiGate can't ping one spoke VM | Check that the VM is **Running**, that its address matches Step 5, and that the hub peering to its VNet is **Connected** (Steps 5–7). |
 | The two frontend VMs have each other's addresses | You created them at the same time. The tests still work: swap `10.101.1.4` and `10.101.1.5` wherever a later lab names them (Step 4). |
-| The serial console stays blank or says boot diagnostics are off | Press **Enter** to show the login prompt. If boot diagnostics are disabled, open the VM's **Help → Boot diagnostics → Settings**, enable it with a managed storage account, and try again (Step 3). <!-- TODO: verify the Boot diagnostics settings path --> |
+| The serial console stays blank or says boot diagnostics are off | Press **Enter** to show the login prompt. If boot diagnostics are disabled, open the VM's **Help → Boot diagnostics → Settings**, enable it with a managed storage account, and try again (Step 3).
 | `curl https://www.fortinet.com` succeeds from a spoke VM | The VM has a public IP, or its subnet allows default outbound access. Open the VM's network interface and dissociate the public IP (Step 3). In the VNet's **Settings → Subnets**, open the subnet and select **Enable private subnet (no default outbound access)**. Existing VMs must be stopped (deallocated) and started again before the change takes effect (Step 2). |
 
 To see the routes a spoke VM uses, open its network interface and choose **Help → Effective routes**. In this lab it shows the VNet's own range and the hub `10.100.0.0/16` through **VNet peering**. Traffic to the other spokes matches the system route `10.0.0.0/8` with next hop **None**, which drops it.

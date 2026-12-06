@@ -13,7 +13,6 @@ In this lab you turn those rules into FortiGate configuration:
 **Prerequisites:** Lab 3 completed, plus `<FGT-A-MGMT-IP>`, the FortiGate password and the VM password.
 
 ![REFERENCE ARCHITECTURE: SPOKE TRAFFIC INSPECTED BY THE FORTIGATE HA CLUSTER](images/reference-architecture-lab4.png)
-<!-- TODO: verify retake screenshot: diagram shows 4 NICs per FortiGate, the HAMgmt subnet, Protected at 10.100.5.0/24, the old resource names, and a 10.10x.1.0/24 route in every route table (only the optional Step 8 adds one, to the frontend table only) -->
 
 ---
 
@@ -25,13 +24,13 @@ An address object is a named network that FortiGate policies and routes refer to
 
 1. **Sign in to the primary FortiGate:**
    - Go to `https://<FGT-A-MGMT-IP>` and sign in as `fortiuser`.
-   - Confirm that the top bar shows **HA: Primary**. <!-- TODO: verify recheck on 7.6.9 (confirmed on 7.6.4) --> If it shows **Secondary**, sign in to `https://<FGT-B-MGMT-IP>` instead.
+   - Confirm that the top bar shows **HA: Primary**. If it shows **Secondary**, sign in to `https://<FGT-B-MGMT-IP>` instead.
 
 > [!NOTE]
 > Make every change in this lab on the primary unit. FGCP copies it to the secondary, as you tested in Lab 1.
 
 2. **Create the frontend address object:**
-   - Go to **Policy & Objects → Addresses** and choose **Create new → Address**. <!-- TODO: verify the Create new menu labels on the Addresses page in FortiOS 7.6.9 -->
+   - Go to **Policy & Objects → Addresses** and choose **Create new → Address**.
 
      | Parameter | Value |
      | --- | --- |
@@ -44,7 +43,6 @@ An address object is a named network that FortiGate policies and routes refer to
    - Choose **OK**.
 
    ![CREATE AN ADDRESS OBJECT](images/step1.2.gif)
-   <!-- TODO: verify retake screenshot: shows the old name Redwood-Frontend-VNet, hostname Redwood-Hub-FGT-A and FortiOS 7.6.4 -->
 
 3. **Create the backend and database address objects:**
    - Repeat sub-step 2 twice. Fill in the same values, except:
@@ -66,7 +64,7 @@ An address object is a named network that FortiGate policies and routes refer to
 An address group is a named set of address objects that a policy can use as one source or destination. The Internet policy in Step 4 applies to every spoke, so it uses one group, `ALL-SPOKES`, instead of three separate entries. When Redwood adds a fourth tier, you add its address object to the group and the Internet policy covers it, without editing the policy. Without the group, each new spoke would need a policy change, and a forgotten one would leave that tier offline.
 
 1. **Create the address group:**
-   - In **Policy & Objects → Addresses**, choose **Create new → Address Group**. <!-- TODO: verify the Create new menu labels and the address group form labels in FortiOS 7.6.9 -->
+   - In **Policy & Objects → Addresses**, choose **Create new → Address Group**.
 
      | Parameter | Value |
      | --- | --- |
@@ -77,7 +75,6 @@ An address group is a named set of address objects that a policy can use as one 
    - Choose **OK**.
 
    ![CREATE THE ADDRESS GROUP](images/step2.1.gif)
-   <!-- TODO: verify retake screenshot: shows the old names Redwood-All-Spokes and Redwood-*-VNet, and FortiOS 7.6.4 -->
 
 **Check:**
 
@@ -88,7 +85,7 @@ An address group is a named set of address objects that a policy can use as one 
 
 ## Step 3: Add Static Routes to the Spokes
 
-FortiGate chooses the outgoing interface for every packet from its own routing table. The template added a default route through `port1` and a route to the hub (`10.100.0.0/16`) through `port2`, but nothing for the spokes. Without spoke routes, FortiGate drops traffic that arrives from a spoke on `port2`, because the route back to its source points out of `port1` (a reverse path check failure), and replies could never return through `port2`. <!-- TODO: verify with diagnose debug flow --> Each route's gateway is `10.100.2.1`, the Azure gateway of the internal subnet, which delivers the packets over the peerings.
+FortiGate chooses the outgoing interface for every packet from its own routing table. The template added a default route through `port1` and a route to the hub (`10.100.0.0/16`) through `port2`, but nothing for the spokes. Without spoke routes, FortiGate drops traffic that arrives from a spoke on `port2`, because the route back to its source points out of `port1` (a reverse path check failure), and replies could never return through `port2`. Each route's gateway is `10.100.2.1`, the Azure gateway of the internal subnet, which delivers the packets over the peerings.
 
 1. **Create the route to the frontend:**
    - Go to **Network → Static Routes** and choose **Create new**.
@@ -105,7 +102,6 @@ FortiGate chooses the outgoing interface for every packet from its own routing t
    - Choose **OK**.
 
    ![NEW STATIC ROUTE TO THE FRONTEND SPOKE](images/step3.1.png)
-   <!-- TODO: verify retake screenshot: shows the old address name Redwood-Frontend-VNet, hostname Redwood-Hub-FGT-A and FortiOS 7.6.4 -->
 
 2. **Create the routes to the backend and database:**
    - Repeat sub-step 1 twice. Fill in the same values, except:
@@ -116,13 +112,11 @@ FortiGate chooses the outgoing interface for every packet from its own routing t
      | **Named Address**, `DATABASE-VNET` | `Database spoke via Azure gateway` |
 
    ![STATIC ROUTES LIST](images/step3.2.png)
-   <!-- TODO: verify retake screenshot: shows the old address names and FortiOS 7.6.4 -->
 
 3. **Check the routing table:**
-   - Go to **Dashboard → Network** and open the **Static & Dynamic Routing** widget. <!-- TODO: verify the widget name in FortiOS 7.6.9 -->
+   - Go to **Dashboard → Network Monitor** and open the **Routing** tab.
 
      ![ROUTING TABLE IN THE GUI](images/step3.3.a.png)
-     <!-- TODO: verify retake screenshot: shows hostname Redwood-Hub-FGT-A and FortiOS 7.6.4 -->
 
    - Or open the CLI console and run:
 
@@ -139,7 +133,6 @@ FortiGate chooses the outgoing interface for every packet from its own routing t
      ```
 
      ![ROUTING TABLE IN THE CLI](images/step3.3.b.png)
-     <!-- TODO: verify retake screenshot: shows hostname Redwood-Hub-FGT-A -->
 
 **Check:**
 
@@ -172,14 +165,13 @@ A firewall policy tells FortiGate which traffic to accept, from which interface 
    - Only the **Implicit Deny** policy exists.
 
    ![ONLY THE IMPLICIT DENY POLICY](images/step4.1.png)
-   <!-- TODO: verify retake screenshot: shows hostname Redwood-Hub-FGT-A and FortiOS 7.6.4 -->
 
 2. **Create the policy:**
    - Choose **Create new** and fill in:
 
      | Parameter | Value |
      | --- | --- |
-     | Name | `internet_access` <!-- TODO: verify 7.6.9 form order (this order and the Source & Destination section follow the 7.6.4 screenshot) --> |
+     | Name | `internet_access` |
      | Schedule | `always` |
      | Action | **ACCEPT** |
      | Type | **Standard** |
@@ -191,7 +183,6 @@ A firewall policy tells FortiGate which traffic to accept, from which interface 
      | Service | `ALL` |
 
    ![NEW POLICY: INTERFACES AND ADDRESSES](images/step4.2.png)
-   <!-- TODO: verify retake screenshot: shows the old names Spokes-to-Internet and Redwood-All-Spokes, and FortiOS 7.6.4 -->
 
 3. **Set NAT and logging:**
 
@@ -207,12 +198,11 @@ A firewall policy tells FortiGate which traffic to accept, from which interface 
    - Choose **OK**.
 
    ![NEW POLICY: NAT AND LOGGING](images/step4.3.png)
-   <!-- TODO: verify retake screenshot: shows hostname Redwood-Hub-FGT-A and FortiOS 7.6.4 -->
 
 **Check:**
 
 - [x] **Firewall Policy** shows a **port2 → port1** section with `internet_access`, above **Implicit Deny**.
-- [x] Its **Source** is `ALL-SPOKES` and its **NAT** column shows NAT enabled. <!-- TODO: verify how the policy list shows NAT in FortiOS 7.6.9 -->
+- [x] Its **Source** is `ALL-SPOKES` and its **NAT** column shows NAT enabled.
 
 <details>
 <summary><b>What happens to a packet from a spoke to the Internet</b></summary>
@@ -235,14 +225,14 @@ A policy can look right and still fail, for example because of a missing route o
    - Repeat the query that failed in Lab 3, then fetch a web page:
 
      ```bash
-     dig @1.1.1.1 www.fortinet.com +short
-     curl -sI https://www.fortinet.com | head -1
+     dig @1.1.1.1 www.cnn.com +short
+     curl -sI https://www.cnn.com | head -1
      ```
 
    - Expected result: `dig` prints one or more IP addresses, and `curl` prints a success status line:
 
      ```text
-     HTTP/1.1 200 OK
+     HTTP/2 200
      ```
 
 2. **Test from the backend VM:**
@@ -262,7 +252,9 @@ A policy can look right and still fail, for example because of a missing route o
    - Expected result:
 
      ```text
-     HTTP/2 200
+     HTTP/2 200 
+     logout
+     Connection to 10.102.1.4 closed.
      ```
 
 3. **Test from the database VM:**
@@ -284,14 +276,13 @@ FortiGate's forward traffic log records every session that passes through it and
    - Confirm that the log shows sessions from `10.101.1.4`, `10.102.1.4` and `10.103.1.4` to public addresses, with result **Accept**.
 
    ![FORWARD TRAFFIC LOG](images/step6.1.png)
-   <!-- TODO: verify retake screenshot: shows hostname Redwood-Hub-FGT-A and FortiOS 7.6.4 -->
 
 2. **Filter on one VM:**
-   - In the search bar, choose the **+** icon, select **Source**, and enter `10.101.1.4`. <!-- TODO: verify the filter workflow and labels in FortiOS 7.6.9 -->
+   - In the search bar, choose the **+** icon, select **Source**, and enter `10.101.1.4`. 
 
 3. **Open one session:**
    - Select a session and choose **Details**.
-   - Find the policy name, the sent and received bytes, the application, and the source NAT address. <!-- TODO: verify the field names in the log details pane -->
+   - Find the policy name, the sent and received bytes, the application, and the source NAT address.
 
 4. **Optional: look for DNS queries:**
    - On `rw-az102-vm-frontend-1`, run `dig www.fortinet.com`, then filter the log on destination port `53`. The query isn't there.
@@ -319,11 +310,11 @@ The spokes reach the Internet, but they still can't reach each other. In this pa
 East-west traffic runs between the spokes, inside Azure. It enters FortiGate on `port2` and leaves on `port2`, so these policies use the same interface on both sides. You don't enable NAT: the destination VM should see the real source address, which keeps application logs and FortiGate logs meaningful. Redwood allows frontend ↔ backend and backend ↔ database. You create no policy between frontend and database, so the implicit deny blocks that path. Without these policies, the tiers can't reach each other at all, and Redwood's application can't work.
 
 1. **Create the first policy:**
-   - In **Policy & Objects → Firewall Policy**, choose **Create new** and fill in:
+   - In **Policy & Objects → Firewall Policy**, choose **+ Create new** and fill in:
 
      | Parameter | Value |
      | --- | --- |
-     | Name | `frontend_to_backend` <!-- TODO: verify 7.6.9 form order --> |
+     | Name | `frontend_to_backend` |
      | Schedule | `always` |
      | Action | **ACCEPT** |
      | Incoming interface | `port2` |
@@ -349,12 +340,11 @@ East-west traffic runs between the spokes, inside Azure. It enters FortiGate on 
      | `database_to_backend` | `DATABASE-VNET` | `BACKEND-VNET` |
 
 > [!TIP]
-> To save time, open the context menu of `frontend_to_backend` and choose **Copy**. Open the menu again and choose **Paste → Below**. Edit the copy's name, source and destination. <!-- TODO: verify the copy and paste menu labels in FortiOS 7.6.9 -->
+> To save time, open the context menu of `frontend_to_backend` and choose **Copy**. Open the menu again and choose **Paste → Below**. Edit the copy's name, source and destination.
 
 3. **Review the policy list:**
 
    ![FIREWALL POLICIES](images/step7.3.png)
-   <!-- TODO: verify retake screenshot: shows the old policy and address names (Spokes-to-Internet, Frontend-to-Backend, Redwood-*-VNet) and FortiOS 7.6.4 -->
 
 **Check:**
 
@@ -397,7 +387,6 @@ Micro-segmentation means inspecting traffic between VMs in the same network, not
    - Choose **Add**.
 
    ![ADD THE INTRA-VNET ROUTE](images/step8.2.png)
-   <!-- TODO: verify retake screenshot: shows the old names Redwood-Frontend-RT, Frontend-to-Frontend and Default-to-FortiGate -->
 
 3. **Test it:**
    - From the serial console of `rw-az102-vm-frontend-1`, run:
@@ -473,7 +462,6 @@ The tests show that the right paths work. The logs show why: which policy accept
    - Add a **Source** filter `10.101.1.4` and a **Destination** filter `10.102.1.4`.
 
    ![EAST-WEST SESSION IN THE FORWARD TRAFFIC LOG](images/step10.1.png)
-   <!-- TODO: verify retake screenshot: shows the old policy name Frontend-to-Backend, hostname Redwood-Hub-FGT-A and FortiOS 7.6.4 -->
 
 2. **Open one session:**
    - Select the session and choose **Details**.
@@ -517,7 +505,7 @@ diagnose debug enable
 diagnose debug flow trace start 10
 ```
 
-The output shows the route FortiGate chose and the policy that matched. `Denied by forward policy check` means no policy allows the flow (Steps 4 and 7). `reverse path check fail` means FortiGate has no route back to the source through the incoming interface (Step 3). <!-- TODO: verify these messages with diagnose debug flow on 7.6.9 --> When you're done, stop the trace:
+The output shows the route FortiGate chose and the policy that matched. `Denied by forward policy check` means no policy allows the flow (Steps 4 and 7). `reverse path check fail` means FortiGate has no route back to the source through the incoming interface (Step 3). When you're done, stop the trace:
 
 ```text
 diagnose debug disable
