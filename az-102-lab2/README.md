@@ -75,7 +75,7 @@ Each spoke VNet is a separate private network for one tier. Separate VNets mean 
 2. **Set the address space and subnet:**
    - On the **Address space** tab, set the IPv4 address space and subnet the same way you did for the hub in Lab 1, Step 2: delete the `default` subnet, then add one subnet.
 
-     | IPv4 address space | Name | Starting address | Subnet size |
+     | IPv4 address space | Name | Starting address | Size |
      | --- | --- | --- | --- |
      | `10.101.0.0/16` | `rw-az102-subnet-frontend` | `10.101.1.0` | **/24 (256 addresses)** |
 
@@ -85,7 +85,7 @@ Each spoke VNet is a separate private network for one tier. Separate VNets mean 
 3. **Create the backend and database VNets:**
    - Repeat sub-steps 1 and 2 twice. Fill in the same values, except:
 
-     | Resource group | Virtual network name | IPv4 address space | Subnet name | Starting address | Subnet size |
+     | Resource group | Virtual network name | IPv4 address space | Subnet name | Starting address | Size |
      | --- | --- | --- | --- | --- | --- |
      | `rw-az102-rg-backend` | `rw-az102-vnet-backend` | `10.102.0.0/16` | `rw-az102-subnet-backend` | `10.102.1.0` | **/24 (256 addresses)** |
      | `rw-az102-rg-database` | `rw-az102-vnet-database` | `10.103.0.0/16` | `rw-az102-subnet-database` | `10.103.1.0` | **/24 (256 addresses)** |
@@ -110,7 +110,7 @@ The test VMs stand in for Redwood's web, application and database servers. They 
 
 1. **Open the Create a virtual machine form:**
    - In the search bar, type `Virtual machines` and choose **Virtual machines**.
-   - On the Plan select **Virtual machine**, then click **Create**.
+   - In **Plan**, select **Virtual machine**, then choose **Create**. <!-- TODO: verify the Plan selector labels on the Virtual machines page -->
 
 2. **Fill in the Basics tab:**
 
@@ -435,7 +435,7 @@ Before moving to Lab 3, confirm:
 | A peering stays **Initiated** or **Updating** | Wait 2 minutes and choose **Refresh**. Check that the spoke's address space doesn't overlap `10.100.0.0/16` or another spoke. If it still doesn't connect, delete both halves and add the peering again (Steps 6 and 7). |
 | FortiGate can't ping one spoke VM | Check that the VM is **Running**, that its address matches Step 5, and that the hub peering to its VNet is **Connected** (Steps 5–7). |
 | The two frontend VMs have each other's addresses | You created them at the same time. The tests still work: swap `10.101.1.4` and `10.101.1.5` wherever a later lab names them (Step 4). |
-| The serial console stays blank or says boot diagnostics are off | Press **Enter** to show the login prompt. If boot diagnostics are disabled, open the VM's **Help → Boot diagnostics → Settings**, enable it with a managed storage account, and try again (Step 3).
+| The serial console stays blank or says boot diagnostics are off | Press **Enter** to show the login prompt. If boot diagnostics are disabled, open the VM's **Help → Boot diagnostics → Settings**, enable it with a managed storage account, and try again (Step 3). |
 | `curl https://www.fortinet.com` succeeds from a spoke VM | The VM has a public IP, or its subnet allows default outbound access. Open the VM's network interface and dissociate the public IP (Step 3). In the VNet's **Settings → Subnets**, open the subnet and select **Enable private subnet (no default outbound access)**. Existing VMs must be stopped (deallocated) and started again before the change takes effect (Step 2). |
 
 To see the routes a spoke VM uses, open its network interface and choose **Help → Effective routes**. In this lab it shows the VNet's own range and the hub `10.100.0.0/16` through **VNet peering**. Traffic to the other spokes matches the system route `10.0.0.0/8` with next hop **None**, which drops it.

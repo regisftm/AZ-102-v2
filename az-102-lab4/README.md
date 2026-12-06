@@ -10,7 +10,7 @@ In this lab you turn those rules into FortiGate configuration:
 - **Part 2:** a **north-south** policy that lets every spoke reach the Internet through source NAT, with tests and logs
 - **Part 3:** **east-west** policies between the tiers, an optional micro-segmentation step inside the frontend, a full connectivity test, and the logs that prove it
 
-**Prerequisites:** Lab 3 completed, plus `<FGT-A-MGMT-IP>`, the FortiGate password and the VM password.
+**Prerequisites:** Lab 3 completed, plus `<FGT-A-MGMT-IP>`, `<FGT-B-MGMT-IP>`, the FortiGate password and the VM password. For the full list, see [What You Need](../README.md#what-you-need).
 
 ![REFERENCE ARCHITECTURE: SPOKE TRAFFIC INSPECTED BY THE FORTIGATE HA CLUSTER](images/reference-architecture-lab4.png)
 
@@ -30,7 +30,7 @@ An address object is a named network that FortiGate policies and routes refer to
 > Make every change in this lab on the primary unit. FGCP copies it to the secondary, as you tested in Lab 1.
 
 2. **Create the frontend address object:**
-   - Go to **Policy & Objects → Addresses** and choose **Create new → Address**.
+   - Go to **Policy & Objects → Addresses** and choose **+ Create new**.
 
      | Parameter | Value |
      | --- | --- |
@@ -64,12 +64,12 @@ An address object is a named network that FortiGate policies and routes refer to
 An address group is a named set of address objects that a policy can use as one source or destination. The Internet policy in Step 4 applies to every spoke, so it uses one group, `ALL-SPOKES`, instead of three separate entries. When Redwood adds a fourth tier, you add its address object to the group and the Internet policy covers it, without editing the policy. Without the group, each new spoke would need a policy change, and a forgotten one would leave that tier offline.
 
 1. **Create the address group:**
-   - In **Policy & Objects → Addresses**, choose **Create new → Address Group**.
+   - In **Policy & Objects → Addresses**, select the **Address Group** tab, then choose **+ Create new**.
 
      | Parameter | Value |
      | --- | --- |
      | Name | `ALL-SPOKES` |
-     | Type | **Folder** |
+     | Type | **Group** |
      | Members | `FRONTEND-VNET`, `BACKEND-VNET`, `DATABASE-VNET` |
 
    - Choose **OK**.
@@ -78,7 +78,7 @@ An address group is a named set of address objects that a policy can use as one 
 
 **Check:**
 
-- [x] **Policy & Objects → Addresses** lists `ALL-SPOKES`.
+- [x] The **Address Group** tab of **Policy & Objects → Addresses** lists `ALL-SPOKES`.
 - [x] Its members are `FRONTEND-VNET`, `BACKEND-VNET` and `DATABASE-VNET`.
 
 ---
@@ -127,10 +127,12 @@ FortiGate chooses the outgoing interface for every packet from its own routing t
      Expected result (among the template's routes):
 
      ```text
-     S       10.101.0.0/16 [10/0] via 10.100.2.1, port2, [1/0]
-     S       10.102.0.0/16 [10/0] via 10.100.2.1, port2, [1/0]
-     S       10.103.0.0/16 [10/0] via 10.100.2.1, port2, [1/0]
+     S       10.101.0.0/16 [10/0] via 10.100.2.1, port2, 00:06:31, [1/0]
+     S       10.102.0.0/16 [10/0] via 10.100.2.1, port2, 00:04:59, [1/0]
+     S       10.103.0.0/16 [10/0] via 10.100.2.1, port2, 00:04:42, [1/0]
      ```
+
+     The time before `[1/0]` is the route's age, so your values will differ.
 
      ![ROUTING TABLE IN THE CLI](images/step3.3.b.png)
 
@@ -202,7 +204,7 @@ A firewall policy tells FortiGate which traffic to accept, from which interface 
 **Check:**
 
 - [x] **Firewall Policy** shows a **port2 → port1** section with `internet_access`, above **Implicit Deny**.
-- [x] Its **Source** is `ALL-SPOKES` and its **NAT** column shows NAT enabled.
+- [x] Its **Source** is `ALL-SPOKES` and its **NAT** column shows **NAT**.
 
 <details>
 <summary><b>What happens to a packet from a spoke to the Internet</b></summary>
@@ -222,7 +224,7 @@ A policy can look right and still fail, for example because of a missing route o
 
 1. **Test from the first frontend VM:**
    - Open the serial console of `rw-az102-vm-frontend-1` and sign in as `azureuser`.
-   - Repeat the query that failed in Lab 3, then fetch a web page:
+   - Repeat the Lab 3 DNS test, this time against another site, then fetch a web page:
 
      ```bash
      dig @1.1.1.1 www.cnn.com +short
@@ -236,7 +238,7 @@ A policy can look right and still fail, for example because of a missing route o
      ```
 
 2. **Test from the backend VM:**
-   - In the FortiGate A CLI console, connect to the backend VM. Accept the host key if asked, and enter the VM password:
+   - In the primary FortiGate's CLI console, connect to the backend VM. Accept the host key if asked, and enter the VM password:
 
      ```text
      execute ssh azureuser@10.102.1.4
@@ -252,7 +254,7 @@ A policy can look right and still fail, for example because of a missing route o
    - Expected result:
 
      ```text
-     HTTP/2 200 
+     HTTP/2 200
      logout
      Connection to 10.102.1.4 closed.
      ```
@@ -275,18 +277,18 @@ FortiGate's forward traffic log records every session that passes through it and
    - Go to **Log & Report → Forward Traffic**.
    - Confirm that the log shows sessions from `10.101.1.4`, `10.102.1.4` and `10.103.1.4` to public addresses, with result **Accept**.
 
-   ![FORWARD TRAFFIC LOG](images/step6.1.png)
+   ![FORWARD TRAFFIC LOG: ACCEPTED SESSIONS FROM THE THREE SPOKE VMS TO PUBLIC ADDRESSES](images/step6.1.png)
 
 2. **Filter on one VM:**
-   - In the search bar, choose the **+** icon, select **Source**, and enter `10.101.1.4`. 
+   - In the search bar, choose the **+** icon, select **Source**, and enter `10.101.1.4`.
 
 3. **Open one session:**
    - Select a session and choose **Details**.
    - Find the policy name, the sent and received bytes, the application, and the source NAT address.
 
 4. **Optional: look for DNS queries:**
-   - On `rw-az102-vm-frontend-1`, run `dig www.fortinet.com`, then filter the log on destination port `53`. The query isn't there.
-   - Run `dig @8.8.8.8 www.fortinet.com` and filter again. This query appears, with destination `8.8.8.8` and policy `internet_access`.
+   - On `rw-az102-vm-frontend-1`, run `dig www.fortinet.com`, then filter the log on **Destination** `168.63.129.16`, Azure's DNS service. No session appears.
+   - Run `dig @8.8.8.8 www.fortinet.com` and change the **Destination** filter to `8.8.8.8`. This query appears, with policy `internet_access`.
 
 **Check:**
 
@@ -319,10 +321,13 @@ East-west traffic runs between the spokes, inside Azure. It enters FortiGate on 
      | Action | **ACCEPT** |
      | Incoming interface | `port2` |
      | Outgoing interface | `port2` |
+     | **Source & Destination** | |
      | Source | `FRONTEND-VNET` |
      | Destination | `BACKEND-VNET` |
      | Service | `ALL` |
+     | **Firewall/Network Options** | |
      | NAT | Disabled |
+     | **Logging Options** | |
      | Log allowed traffic | Enabled, **All sessions** |
 
    - Choose **OK**.
@@ -344,7 +349,7 @@ East-west traffic runs between the spokes, inside Azure. It enters FortiGate on 
 
 3. **Review the policy list:**
 
-   ![FIREWALL POLICIES](images/step7.3.png)
+   ![FIREWALL POLICY LIST: INTERNET_ACCESS IN PORT2 → PORT1 AND FOUR EAST-WEST POLICIES IN PORT2 → PORT2 WITH NAT DISABLED](images/step7.3.png)
 
 **Check:**
 
@@ -415,22 +420,24 @@ Micro-segmentation means inspecting traffic between VMs in the same network, not
 
 A connectivity matrix tests every path between the VMs and compares the result with the intended policy. It proves two things: the allowed paths work, and the forbidden ones don't. Four tests should **fail**: frontend → database and database → frontend, in both frontend VMs. That is Redwood's rule, enforced by the implicit deny. An unexpected success means a policy is too broad. An unexpected failure means a policy, a route or a peering setting is missing.
 
+Run the tests in this table:
+
+| From | To | Command | Expected |
+| --- | --- | --- | --- |
+| Frontend 1 or 2 | Backend | `ping -c 3 10.102.1.4` | Succeeds, `ttl=63` |
+| Frontend 1 or 2 | Database | `ping -c 3 10.103.1.4` | **Fails** (no policy) |
+| Frontend 1 | Frontend 2 | `ping -c 3 10.101.1.5` | Succeeds: `ttl=64` without Step 8, `ttl=63` with it |
+| Backend | Frontend 1 and 2 | `ping -c 3 10.101.1.4`, `ping -c 3 10.101.1.5` | Succeeds, `ttl=63` |
+| Backend | Database | `ping -c 3 10.103.1.4` | Succeeds, `ttl=63` |
+| Database | Backend | `ping -c 3 10.102.1.4` | Succeeds, `ttl=63` |
+| Database | Frontend 1 and 2 | `ping -c 3 10.101.1.4`, `ping -c 3 10.101.1.5` | **Fails** (no policy) |
+
 1. **Test from the frontend VMs:**
-   - From the serial console of `rw-az102-vm-frontend-1`, ping the addresses in the table.
+   - From the serial console of `rw-az102-vm-frontend-1`, run the tests in the **Frontend** rows of the table above.
    - For `rw-az102-vm-frontend-2`, connect from the FortiGate CLI with `execute ssh azureuser@10.101.1.5` and repeat.
 
 2. **Test from the backend and database VMs:**
-   - From the FortiGate CLI, connect with `execute ssh azureuser@10.102.1.4`, run the backend tests, and `exit`. Repeat with `10.103.1.4`.
-
-   | From | To | Command | Expected |
-   | --- | --- | --- | --- |
-   | Frontend 1 or 2 | Backend | `ping -c 3 10.102.1.4` | Succeeds, `ttl=63` |
-   | Frontend 1 or 2 | Database | `ping -c 3 10.103.1.4` | **Fails** (no policy) |
-   | Frontend 1 | Frontend 2 | `ping -c 3 10.101.1.5` | Succeeds: `ttl=64` without Step 8, `ttl=63` with it |
-   | Backend | Frontend 1 and 2 | `ping -c 3 10.101.1.4`, `ping -c 3 10.101.1.5` | Succeeds, `ttl=63` |
-   | Backend | Database | `ping -c 3 10.103.1.4` | Succeeds, `ttl=63` |
-   | Database | Backend | `ping -c 3 10.102.1.4` | Succeeds, `ttl=63` |
-   | Database | Frontend 1 and 2 | `ping -c 3 10.101.1.4`, `ping -c 3 10.101.1.5` | **Fails** (no policy) |
+   - From the FortiGate CLI, connect with `execute ssh azureuser@10.102.1.4`, run the tests in the **Backend** rows, and `exit`. Repeat with `10.103.1.4` for the **Database** rows.
 
    A successful test looks like this:
 

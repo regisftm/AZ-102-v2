@@ -22,8 +22,8 @@ In this lab you make FortiGate the next hop for every spoke:
 A route table is a list of user-defined routes (UDRs) that you attach to one or more subnets. Azure applies it to every VM in those subnets, in addition to the system routes it creates on its own. Right now the spokes use only system routes, which send Internet traffic towards Azure's Internet edge and know nothing about FortiGate. Without a route table, FortiGate never sees spoke traffic and can't inspect it. You create one route table per spoke, so each tier can later get its own routes.
 
 1. **Start creating the route table:**
-   - In the home page click **+ Create a resource**
-   - In the search bar, type `Route tables` and choose **Route tables** tile.
+   - On the home page, choose **+ Create a resource**.
+   - In the search bar, type `Route tables` and choose the **Route tables** tile.
    - Choose **Create**.
 
    ![CREATE A ROUTE TABLE](images/step1.1.gif)

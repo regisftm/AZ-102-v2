@@ -105,7 +105,7 @@ A virtual network (VNet) is Redwood's private network in Azure. The hub VNet hol
 3. **Set the address space and subnets:**
    - On the **Address space** tab, set the IPv4 address space to `10.100.0.0/16`.
    - The portal adds a subnet called `default`. Delete it with its trash icon.
-   - Choose **+ Add a subnet** and add the four subnets below, one at a time. For each one, enter the **Name**, **Starting address** and **Subnet size**, then choose **Add**.
+   - Choose **+ Add a subnet** and add the four subnets below, one at a time. For each one, enter the **Name**, **Starting address** and **Size**, then choose **Add**.
 
      | Name | Starting address | Size | Used by |
      | --- | --- | --- | --- |
@@ -272,7 +272,7 @@ The Networking tab tells the template which subnet each FortiGate interface goes
    - Choose **Next**.
 
 3. **Go through the remaining tabs:**
-   - **Public IP Verification:** confirm that no errors are shown, then choose **Next**. 
+   - **Public IP Verification:** confirm that no errors are shown, then choose **Next**.
    - **Advanced:** leave **Enable Serial Console** at its default (yes). It creates a storage account in the hub resource group for boot diagnostics. Choose **Next**.
    - **Tags:** leave it empty. Choose **Next**.
    - **Post Deployment Info:** read it, then choose **Next**.
@@ -417,21 +417,22 @@ FortiGate B is the secondary unit: it processes no traffic, but it holds a copy 
 1. **Open FortiGate B:**
    - In a new browser tab, go to `https://<FGT-B-MGMT-IP>` and sign in with the same username and password.
    - Add the **HA Status** widget as in Step 7.
-   - In the **Virtual Machine** widget, confirm that FortiGate B also shows **FGVMEL license**. It uses the second token.
+   - In the **Virtual Machine** widget, confirm that FortiGate B also shows **FGVMEL license** and **Allocated vCPUs** **2 / 2**. It uses the second token.
 
 2. **Change two settings on FortiGate A:**
    - In the FortiGate A tab, go to **System → Settings → General**.
    - Change **Time zone** to your local time zone.
-   - Then go to the **Access** tab and change the **Idle timeout** to `120` minutes. 
-   - Choose **Apply**.
+   - Choose the **Access** tab and change **Idle timeout** to `120` minutes.
+   - Choose **Apply**. One **Apply** saves the changes on both tabs.
 
 3. **Confirm the change on FortiGate B:**
-   - In the FortiGate B tab, go to **System → Settings → General** and refresh the page.
-   - Confirm that both values match the ones you set on FortiGate A.
+   - In the FortiGate B tab, go to **System → Settings** and refresh the page.
+   - On the **General** tab, confirm that **Time zone** matches the one you set on FortiGate A.
+   - On the **Access** tab, confirm that **Idle timeout** is `120` minutes.
 
 **Check:**
 
-- [x] FortiGate B's top bar shows **HA: Secondary**, and its **Virtual Machine** widget shows **FGVMEL license** Allocated vCPUs 2/2.
+- [x] FortiGate B's top bar shows **HA: Secondary**, and its **Virtual Machine** widget shows **FGVMEL license** and **Allocated vCPUs** **2 / 2**.
 - [x] FortiGate B shows the time zone and idle timeout you set on FortiGate A, without you changing them there.
 
 > [!TIP]
@@ -482,7 +483,7 @@ What FGCP keeps in sync between the two units:
 - **Configuration:** every change made on the primary, including policies, routes and objects
 - **Sessions (because session pickup is enabled):** TCP, UDP and ICMP firewall sessions and their NAT translations. Expectation sessions are not synchronized (`session-pickup-expectation` is disabled), and proxy-based inspection sessions generally don't survive a failover.
 - **IPsec:** security associations are synchronized, independently of session pickup.
-- **Not synchronized:** Each unit's own settings, such as hostname, HA device priority and reserved HA management interface settings.
+- **Not synchronized:** each unit's own settings, such as hostname, HA device priority and reserved HA management interface settings.
 
 You measure the total failover time in Lab 5.
 
