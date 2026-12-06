@@ -28,7 +28,6 @@ You are the engineer building that environment. Each lab is one stage of the pro
 By the end of the workshop, you will have built the following:
 
 ![REFERENCE ARCHITECTURE: HUB VNET WITH FORTIGATE HA AND THREE PEERED SPOKE VNETS](az-102-lab5/images/reference-architecture-final.png)
-<!-- TODO: verify retake screenshot: diagram shows 4 NICs per FortiGate, the HAMgmt subnet, and the old resource names (Redwood-Hub-RG, RW-Frontend-VNet, ...) -->
 
 ## Labs
 

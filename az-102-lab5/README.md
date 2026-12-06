@@ -11,10 +11,9 @@ In this lab you check the finished environment:
 
 You then delete everything in [Clean-Up](#clean-up).
 
-**Prerequisites:** Lab 4 completed, plus `<FGT-A-MGMT-IP>`, `<FGT-B-MGMT-IP>`, the FortiGate password and the VM password.
+**Prerequisites:** Lab 4 completed, plus `<FGT-A-MGMT-IP>`, `<FGT-B-MGMT-IP>`, the FortiGate password and the VM password. For the full list, see [What You Need](../README.md#what-you-need).
 
 ![REFERENCE ARCHITECTURE: FINAL HUB-AND-SPOKE ENVIRONMENT WITH FORTIGATE HA](images/reference-architecture-final.png)
-<!-- TODO: verify retake screenshot: diagram shows 4 NICs per FortiGate, the HAMgmt subnet, and the old resource names (Redwood-Hub-RG, RW-Frontend-VNet, ...) -->
 
 ---
 
@@ -28,7 +27,7 @@ FortiView is FortiGate's set of real-time traffic dashboards, built from its ses
    - From the serial console of `rw-az102-vm-frontend-1`, run:
 
      ```bash
-     curl -sI https://www.fortinet.com | head -1
+     curl -sI https://www.cnn.com | head -1
      ping -c 3 10.102.1.4
      ```
 
@@ -36,24 +35,21 @@ FortiView is FortiGate's set of real-time traffic dashboards, built from its ses
    - Connect to each other VM in turn with `execute ssh azureuser@10.101.1.5`, then `10.102.1.4`, then `10.103.1.4`. On each one, run the same `curl` command, then `exit`.
 
 2. **Open FortiView Sources:**
-   - Go to **Dashboard → FortiView Sources**.
+   - Go to **Dashboard → FortiView → Sources tab**.
    - Set the time range (top right) to **1 hour**.
 
    ![FORTIVIEW SOURCES](images/step1.2.png)
-   <!-- TODO: verify retake screenshot: shows hostname Redwood-Hub-FGT-A and FortiOS 7.6.4 -->
 
 3. **Drill down into one source:**
    - Select `10.101.1.4` and choose **Drill down**.
-   - Choose the **Destination** tab. It lists every address this VM reached: Internet addresses, `10.102.1.4`, and `10.101.1.5` if you did Lab 4, Step 8.
+   - Choose the **Destination** tab. It lists every address this VM reached: Internet addresses and `10.102.1.4`.
 
    ![SOURCE DRILL-DOWN: DESTINATIONS](images/step1.3.png)
-   <!-- TODO: verify retake screenshot: shows hostname Redwood-Hub-FGT-A and FortiOS 7.6.4 -->
 
 4. **Open the sessions behind the numbers:**
    - Choose **View session logs**.
 
    ![SESSION LOGS FOR ONE SOURCE](images/step1.4.png)
-   <!-- TODO: verify retake screenshot: shows hostname Redwood-Hub-FGT-A and FortiOS 7.6.4 -->
 
 **Check:**
 
@@ -67,22 +63,20 @@ FortiView is FortiGate's set of real-time traffic dashboards, built from its ses
 The same data, seen from the other side, answers different questions. **FortiView Destinations** shows where Redwood's traffic goes, which helps you spot an unexpected external service. **FortiView Policies** shows how much traffic each policy carries, so you can tell whether a policy is still used before you change or remove it. A policy with no traffic may be unnecessary, or a broader policy above it may catch its traffic first. Without these views, you would read thousands of log lines to find an unexpected service or an unused policy.
 
 1. **Open FortiView Destinations:**
-   - Go to **Dashboard → FortiView Destinations**.
-   - Find the public addresses from your `curl` and `dig` tests, and the spoke addresses from the east-west tests.
+   - Go to **Dashboard → FortiView → Destinations tab**.
+   - Find the public addresses from your `curl` tests, and the spoke addresses from the east-west tests.
 
    ![FORTIVIEW DESTINATIONS](images/step2.1.png)
-   <!-- TODO: verify retake screenshot: shows hostname Redwood-Hub-FGT-A and FortiOS 7.6.4 -->
 
 2. **Open FortiView Policies:**
-   - Go to **Dashboard → FortiView Policies**.
-   - Compare the bytes and sessions of `internet_access` with those of the east-west policies.
+   - Go to **Dashboard → FortiView → Policies tab**.
+   - Compare the bytes and sessions of `internet_access` with those of `frontend_to_backend`. Other policies appear only if they carried traffic in the selected time range.
 
    ![FORTIVIEW POLICIES](images/step2.2.png)
-   <!-- TODO: verify retake screenshot: shows the old policy names Spokes-to-Internet, Frontend-to-Backend, Frontend-Intra-VNet, and FortiOS 7.6.4 -->
 
 **Check:**
 
-- [x] **FortiView Policies** lists `internet_access` with **port2** → **port1**, and the east-west policies with **port2** → **port2**. <!-- TODO: verify that FortiView Policies shows the source and destination interfaces in FortiOS 7.6.9 -->
+- [x] **FortiView Policies** lists `internet_access` with **port2** → **port1**, and `frontend_to_backend` with **port2** → **port2**.
 - [x] `internet_access` carries the most bytes.
 
 ---
@@ -99,7 +93,6 @@ A failover test is only meaningful if the cluster is healthy before you start. B
    - Go to **System → HA**.
 
    ![HA STATUS BEFORE THE TEST](images/step3.1.png)
-   <!-- TODO: verify retake screenshot: shows hostnames Redwood-Hub-FGT-A/B, four ports on the faceplate, and FortiOS 7.6.4 -->
 
 2. **Check the cluster state in the CLI:**
    - Open the CLI console and run:
@@ -126,7 +119,7 @@ To measure a failover, you need traffic flowing through the cluster while it hap
 
      ```bash
      sudo apt update
-     sudo apt-get install -y hping3
+     sudo apt install -y hping3
      ```
 
    - The download passes through `internet_access`, which is itself a test of the Lab 4 policy.
@@ -140,8 +133,8 @@ To measure a failover, you need traffic flowing through the cluster while it hap
    Expected result: one line per second, with `flags=SA` (the server accepted the connection request) and an increasing `seq`:
 
    ```text
-   len=46 ip=142.250.137.99 ttl=116 DF id=0 sport=443 flags=SA seq=0 win=65535 rtt=21.5 ms
-   len=46 ip=142.250.137.99 ttl=115 DF id=0 sport=443 flags=SA seq=1 win=65535 rtt=19.4 ms
+   len=44 ip=142.251.150.119 ttl=116 DF id=0 sport=443 flags=SA seq=70 win=65535 rtt=14.4 ms
+   len=44 ip=142.251.150.119 ttl=117 DF id=0 sport=443 flags=SA seq=71 win=65535 rtt=12.4 ms
    ```
 
    - Leave it running, and keep the serial console visible.
@@ -155,31 +148,31 @@ To measure a failover, you need traffic flowing through the cluster while it hap
 
 ## Step 5: Stop FortiGate A
 
-Stopping the primary VM is the most direct way to simulate a failure: its heartbeats stop, FortiGate B becomes primary, and the load balancers' health probes move traffic to it. Because the probe runs every 5 seconds and needs 2 failures, the load balancers take several seconds to react, and `hping3` shows a short gap. Each `hping3` probe is a new session, so the gap shows how long new traffic waits. Session pickup helps only sessions that FortiGate doesn't source-NAT, such as east-west traffic. Internet sessions that were open through FortiGate A must start again. <!-- TODO: verify by testing failover -->
+Stopping the primary VM is the most direct way to simulate a failure: its heartbeats stop, FortiGate B becomes primary, and the load balancers' health probes move traffic to it. Because the probe runs every 5 seconds and needs 2 failures, the load balancers take several seconds to react, and `hping3` shows a short gap. Each `hping3` probe is a new session, so the gap shows how long new traffic waits. Session pickup helps only sessions that FortiGate doesn't source-NAT, such as east-west traffic. Internet sessions that were open through FortiGate A must start again. Without this test, the first real outage would be Redwood's first proof that failover works.
 
 1. **Stop the FortiGate A VM:**
    - In the portal, open `rw-az102-rg-hub` and select `rw-az102-fgt-a`.
-   - Choose **Stop**, then confirm with **Yes**. <!-- TODO: verify the Stop confirmation dialog -->
+   - Choose **Stop**, then confirm with **Yes**.
 
    ![STOP FORTIGATE A](images/step5.1.gif)
-   <!-- TODO: verify retake screenshot: shows the old names Redwood-Hub-RG and Redwood-Hub-FGT-A -->
 
 2. **Watch the hping3 output:**
    - In the serial console, watch for a gap in the `seq` numbers:
 
      ```text
-     len=46 ip=142.250.137.99 ttl=116 DF id=0 sport=443 flags=SA seq=167 win=65535 rtt=20.4 ms
-     len=46 ip=142.250.137.99 ttl=114 DF id=0 sport=443 flags=SA seq=168 win=65535 rtt=20.2 ms
-     len=46 ip=142.250.137.99 ttl=115 DF id=0 sport=443 flags=SA seq=181 win=65535 rtt=23.5 ms
-     len=46 ip=142.250.137.99 ttl=116 DF id=0 sport=443 flags=SA seq=182 win=65535 rtt=19.2 ms
+     len=44 ip=142.251.150.119 ttl=116 DF id=0 sport=443 flags=SA seq=70 win=65535 rtt=14.4 ms
+     len=44 ip=142.251.150.119 ttl=117 DF id=0 sport=443 flags=SA seq=71 win=65535 rtt=12.4 ms
+     len=44 ip=142.251.150.119 ttl=114 DF id=0 sport=443 flags=SA seq=82 win=65535 rtt=17.6 ms
+     len=44 ip=142.251.150.119 ttl=117 DF id=0 sport=443 flags=SA seq=84 win=65535 rtt=21.5 ms
+     len=44 ip=142.251.150.119 ttl=116 DF id=0 sport=443 flags=SA seq=86 win=65535 rtt=15.4 ms
      ```
 
-   - In this example, replies `169` to `180` are missing: the outage lasted about 12 seconds. Your numbers will differ. <!-- TODO: verify failover time on Standard_D2ls_v7 (source expected 15 seconds or less) -->
+   - In this example, replies `72` to `81` are missing: the outage lasted about 10 seconds. Replies `83` and `85` were also lost while traffic settled on FortiGate B, and no replies were lost after that. Your numbers will differ.
 
 **Check:**
 
 - [x] The `hping3` output stops for a short time, then resumes with a gap in the `seq` numbers.
-- [x] `rw-az102-fgt-a` shows **Status: Stopped (deallocated)**. <!-- TODO: verify the status text after Stop -->
+- [x] `rw-az102-fgt-a` shows **Status: Stopped (deallocated)**.
 
 ---
 
@@ -192,14 +185,12 @@ Traffic resuming suggests that FortiGate B took over, but you confirm it from th
    - Go to **System → HA**.
 
    ![FORTIGATE B IS PRIMARY](images/step6.1.png)
-   <!-- TODO: verify retake screenshot: shows hostname Redwood-Hub-FGT-B, four ports on the faceplate, and FortiOS 7.6.4 -->
 
-2. **Check the Internal Load Balancer:**
-   - In the portal, open `rw-az102-internalloadbalancer` and choose **Monitoring → Insights**.
-   - Select each FortiGate in the diagram to see its health status. Repeat for `rw-az102-externalloadbalancer`.
+2. **Check the External Load Balancer:**
+   - In the portal, open `rw-az102-externalloadbalancer` and choose **Monitoring → Insights**.
+   - Select each FortiGate in the diagram to see its health status. Repeat for `rw-az102-internalloadbalancer`.
 
-   ![INTERNAL LOAD BALANCER AFTER FAILOVER](images/step6.2.png)
-   <!-- TODO: verify retake screenshot: shows the old names Redwood-Hub-internalloadbalancer and Redwood-Hub-FGT-A/B -->
+   ![EXTERNAL LOAD BALANCER AFTER FAILOVER](images/step6.2.png)
 
 > [!NOTE]
 > The portal can take several minutes, sometimes up to 10, to update the health status in **Insights**. The probe itself reacts in seconds, as the `hping3` output showed.
@@ -215,11 +206,11 @@ Traffic resuming suggests that FortiGate B took over, but you confirm it from th
      300 packets tramitted, 288 packets received, 4% packet loss
      ```
 
-   - `tramitted` is hping3's own spelling. Your counts will differ: the number of lost packets is roughly the outage in seconds.
+   - `tramitted` is hping3's own spelling. Your counts will differ: the number of lost packets is roughly the outage in seconds, plus any replies lost while traffic settled.
 
 **Check:**
 
-- [x] FortiGate B's top bar shows **HA: Primary** <!-- TODO: verify recheck on 7.6.9 (confirmed on 7.6.4) -->, and **System → HA** lists only `rw-az102-fgt-b`, as **Primary**.
+- [x] FortiGate B's top bar shows **HA: Primary**, and **System → HA** lists only `rw-az102-fgt-b`, as **Primary**.
 - [x] In both load balancers, `rw-az102-fgt-b` shows as healthy, and `rw-az102-fgt-a` as unknown or unhealthy.
 - [x] FortiGate B's forward traffic log shows new sessions from `10.101.1.4`.
 
@@ -237,7 +228,6 @@ A cluster with one unit has no protection against a second failure, so you start
    - On FortiGate B, go to **System → HA** and choose **Refresh**.
 
    ![FORTIGATE A BACK AS SECONDARY](images/step7.2.png)
-   <!-- TODO: verify retake screenshot: shows hostnames Redwood-Hub-FGT-A/B, four ports on the faceplate, and FortiOS 7.6.4 -->
 
 **Check:**
 
@@ -253,7 +243,9 @@ Leaving FortiGate B as primary is a valid end state. If your operations team pre
 execute ha failover set 1
 ```
 
-Run `execute ha failover unset 1` on the same unit afterwards, so it can become primary again in a later failover. The unset can itself trigger another failover, so run it in the same maintenance window. Check the flag with `execute ha failover status`. <!-- TODO: verify the execute ha failover set/unset/status commands on FortiOS 7.6.9 -->
+Run `execute ha failover unset 1` on the same unit afterwards, so it can become primary again in a later failover. The unset can itself trigger another failover, so run it in the same maintenance window. Check the flag with `execute ha failover status`.
+
+FortiOS 8.0 also offers both actions in the GUI: in **System → HA**, select the member, choose **Diagnostics and Tools**, and then **Force HA failover** or **Undo HA failover**. <!-- TODO: verify the action labels Force HA failover and Undo HA failover under Diagnostics and Tools on 8.0.3 (not visible in step6.1.png or step7.2.png) -->
 </details>
 
 <details>
@@ -263,7 +255,7 @@ Run `execute ha failover unset 1` on the same unit afterwards, so it can become 
 2. FortiGate B starts answering the load balancers' TCP 8008 health probe.
 3. After 2 failed probes, 5 seconds apart, each load balancer marks FortiGate A unhealthy and sends new traffic to FortiGate B.
 4. New sessions wait until the load balancers switch, then flow through FortiGate B.
-5. Existing sessions depend on NAT. Session pickup gives FortiGate B the session table, so sessions without source NAT, such as east-west traffic between spokes, can continue. Internet sessions were source-NATed to FortiGate A's `port1` address, which FortiGate B doesn't have, so applications must open them again. <!-- TODO: verify by testing failover -->
+5. Existing sessions depend on NAT. Session pickup gives FortiGate B the session table, so sessions without source NAT, such as east-west traffic between spokes, can continue. Internet sessions were source-NATed to FortiGate A's `port1` address, which FortiGate B doesn't have, so applications must open them again.
 
 The route tables never change: every spoke still sends its traffic to `10.100.2.4`, and the ILB decides which FortiGate receives it.
 </details>
@@ -279,7 +271,8 @@ The route tables never change: every spoke still sends its traffic to `10.100.2.
 | `hping3` never resumes after FortiGate A stops | On FortiGate B, check **System → HA** shows it as **Primary**. Check that `port1` and `port2` on FortiGate B allow **Probe Response** (Lab 1, Step 7). If FortiGate B lacks Lab 4's policies, the cluster wasn't synchronized before the test (Step 3). |
 | **Insights** still shows FortiGate A as healthy after the failover | Wait up to 10 minutes and refresh. The probe status in the portal updates more slowly than the probe itself (Step 6). |
 | FortiGate A doesn't rejoin the cluster | Check that `rw-az102-fgt-a` shows **Running**, wait 5 minutes, and choose **Refresh** on FortiGate B's **System → HA** page (Step 7). |
-| The outage is much longer than about 15 seconds | Check the health probe `lbprobe` on both load balancers: **TCP 8008**, interval 5 seconds (Lab 1, Step 5). <!-- TODO: verify expected failover time on Standard_D2ls_v7 --> |
+| After the failover, Internet traffic from the spokes fails, but east-west traffic between spokes still works | This matches FortiOS 8.0.3 known issue 1273324: SNAT uses an incorrect IP address after HA failover. Check the [8.0.3 known issues](https://docs.fortinet.com/document/fortigate/8.0.3/fortios-release-notes/236526/known-issues) for its status and any workaround (Step 5). |
+| The outage is much longer than about 15 seconds | Check the health probe `lbprobe` on both load balancers: **TCP 8008**, interval 5 seconds (Lab 1, Step 5). |
 
 On either FortiGate, run this command to see the cluster state, the role of each unit and whether their configurations match:
 
