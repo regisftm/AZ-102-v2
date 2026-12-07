@@ -485,11 +485,11 @@ The tests show that the right paths work. The logs show why: which policy accept
 
 Before moving to Lab 5, confirm:
 
-- [ ] `FRONTEND-VNET`, `BACKEND-VNET`, `DATABASE-VNET` and `ALL-SPOKES` exist on FortiGate
-- [ ] FortiGate has static routes to `10.101.0.0/16`, `10.102.0.0/16` and `10.103.0.0/16` via `10.100.2.1` on `port2`
-- [ ] `internet_access` (`port2` → `port1`, NAT enabled) lets all three spokes reach the Internet
-- [ ] Four east-west policies (`port2` → `port2`, NAT disabled) allow frontend ↔ backend and backend ↔ database, and frontend ↔ database fails
-- [ ] **Log & Report → Forward Traffic** shows both north-south and east-west sessions
+- [ ] `FRONTEND-VNET`, `BACKEND-VNET`, `DATABASE-VNET` and `ALL-SPOKES` exist on FortiGate.
+- [ ] FortiGate has static routes to `10.101.0.0/16`, `10.102.0.0/16` and `10.103.0.0/16` via `10.100.2.1` on `port2`.
+- [ ] `internet_access` (`port2` → `port1`, NAT enabled) lets all three spokes reach the Internet.
+- [ ] Four east-west policies (`port2` → `port2`, NAT disabled) allow frontend ↔ backend and backend ↔ database, and frontend ↔ database fails.
+- [ ] **Log & Report → Forward Traffic** shows both north-south and east-west sessions.
 
 ## Troubleshooting
 
@@ -497,11 +497,11 @@ Before moving to Lab 5, confirm:
 | --- | --- |
 | A spoke VM still can't reach the Internet | Check that `internet_access` is enabled, uses `ALL-SPOKES` as source, and has NAT on (Step 4). Check the static routes (Step 3) and the spoke's route table (Lab 3, Step 2). |
 | `Named Address` doesn't list an address object | Enable **Routing configuration** on the address object (Step 1). |
-| Internet works, but no spoke can reach another | Check that the spoke-side **receive forwarded traffic** option ("Allow '<spoke VNet>' to receive forwarded traffic from 'rw-az102-vnet-hub'") is selected on each peering (Lab 2, Step 6). Check the east-west policies use `port2` → `port2` (Step 7). |
+| Internet works, but no spoke can reach another | Check that the spoke-side **receive forwarded traffic** option ("Allow '<spoke VNet>' to receive forwarded traffic from 'rw-az102-vnet-hub'") is selected on each peering (Lab 2, Step 6). Check that the east-west policies use `port2` → `port2` (Step 7). |
 | Frontend → database succeeds | A policy is too broad, for example `ALL-SPOKES` as both source and destination. Remove it (Step 7). |
 | East-west logs show a FortiGate address as the source | NAT is enabled in that east-west policy. Edit the policy and turn NAT off (Step 7). |
 | The two frontend VMs can't reach each other after Step 8 | The `frontend_intra_vnet` policy is missing or wrong. Create it, or delete the `10.101.1.0/24` route (Step 8). |
-| `execute ssh` to a spoke VM times out | Check the spoke's peering is **Connected** and the VM is **Running** (Lab 2, Steps 6–8). |
+| `execute ssh` to a spoke VM times out | Check that the spoke's peering is **Connected** and that the VM is **Running** (Lab 2, Steps 6–8). |
 
 To see how FortiGate handles a flow, run these commands in the CLI console, then repeat the test from the VM:
 

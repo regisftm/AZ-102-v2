@@ -303,11 +303,11 @@ Without `@1.1.1.1`, Ubuntu sends DNS queries to its local resolver (systemd-reso
 
 Before moving to Lab 4, confirm:
 
-- [ ] `rw-az102-rt-frontend`, `-rt-backend` and `-rt-database` each contain `0.0.0.0/0` → **Virtual appliance** `10.100.2.4`
-- [ ] Each route table is associated with its spoke's subnet
-- [ ] The effective routes of a VM in each spoke show the **User** route as **Active**
-- [ ] From a spoke VM, the Internet and the other spokes fail, and the other frontend VM still replies
-- [ ] FortiGate A can still ping all four VMs
+- [ ] `rw-az102-rt-frontend`, `-rt-backend` and `-rt-database` each contain `0.0.0.0/0` → **Virtual appliance** `10.100.2.4`.
+- [ ] Each route table is associated with its spoke's subnet.
+- [ ] The effective routes of a VM in each spoke show the **User** route as **Active**.
+- [ ] From a spoke VM, the Internet and the other spokes fail, and the other frontend VM still replies.
+- [ ] FortiGate A can still ping all four VMs.
 
 ## Troubleshooting
 
@@ -316,7 +316,7 @@ Before moving to Lab 4, confirm:
 | The **User** route doesn't appear in the effective routes | Check that the route table is associated with the right subnet, then choose **Refresh** after 30–60 seconds (Steps 3 and 4). |
 | A spoke VM can still reach the Internet or another spoke | The route table isn't associated with its subnet, or the VM has a public IP (Step 3, and Lab 2, Step 3). |
 | The **User** route shows a next hop other than `10.100.2.4` | Select the route in **Settings → Routes**, correct the **Next hop address** to `10.100.2.4`, and save the change (Step 2). |
-| FortiGate can no longer ping a spoke VM | Check the hub peerings are still **Connected** (Lab 2, Step 7). The `10.100.0.0/16` peering route must appear in the VM's effective routes (Step 5). |
+| FortiGate can no longer ping a spoke VM | Check that the hub peerings are still **Connected** (Lab 2, Step 7). The `10.100.0.0/16` peering route must appear in the VM's effective routes (Step 5). |
 | The spoke VNet doesn't appear in the **Virtual network** list of the **Associate subnet** pane | The route table and the VNet must be in the same region. Delete the route table and create it again in **Canada Central** (Step 1). |
 
 To see whether spoke traffic reaches FortiGate, run this in the FortiGate A CLI console while you repeat a test from a spoke VM, then press **Ctrl+C**:

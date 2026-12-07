@@ -228,7 +228,7 @@ Four VMs now run in three isolated networks, and none of them can reach the hub.
 VNet peering connects two VNets over the Azure backbone so that resources in each can reach the other by private IP. A peering has two halves, one in each VNet, and the portal creates both at once. By default, a VNet accepts only traffic that starts in the peered VNet. FortiGate forwards traffic into each spoke on behalf of other networks (Internet replies and other spokes), so the spoke must accept forwarded traffic from the hub. Without that setting, Lab 4's Internet and spoke-to-spoke traffic is dropped at the peering.
 
 1. **Open the hub's peerings:**
-   - Inside the `rw-az102-rg-hub` resource group, open `rw-az102-vnet-hub` VNet and choose **Settings → Peerings**.
+   - Inside the `rw-az102-rg-hub` resource group, open the `rw-az102-vnet-hub` VNet and choose **Settings → Peerings**.
    - Choose **+ Add**.
 
    ![HUB VNET PEERINGS PAGE](images/step6.1.png)
@@ -289,7 +289,8 @@ The backend and database spokes need the same connection to the hub. Each spoke 
      | Virtual network | `rw-az102-vnet-backend` |
      | Peering link name (local) | `rw-az102-peer-hub-to-backend` |
 
-   - Select the **receive forwarded traffic** option only in the spoke-side peering, **Allow 'rw-az102-vnet-backend' to receive forwarded traffic from 'rw-az102-vnet-hub'**, and leave the hub-side option **Cleared**. Then choose **Add**.
+   - Select the **receive forwarded traffic** option only in the spoke-side peering, **Allow 'rw-az102-vnet-backend' to receive forwarded traffic from 'rw-az102-vnet-hub'**, and leave the hub-side option **Cleared**.
+   - Choose **Add**.
 
 2. **Add the database peering:**
    - Repeat sub-step 1 with these values:
@@ -421,11 +422,11 @@ Peering every spoke with every other spoke would make the tiers reachable, but t
 
 Before moving to Lab 3, confirm:
 
-- [ ] Three spoke VNets exist in **Canada Central**: `10.101.0.0/16`, `10.102.0.0/16` and `10.103.0.0/16`, each with one `/24` subnet
-- [ ] Four VMs run with no public IP: `10.101.1.4`, `10.101.1.5`, `10.102.1.4` and `10.103.1.4`
-- [ ] Three hub peerings show **Connected**, with **receive forwarded traffic** selected on the spoke side only
-- [ ] FortiGate A can ping all four VMs
-- [ ] You can sign in to `rw-az102-vm-frontend-1` through the serial console, and you have recorded the VM password
+- [ ] Three spoke VNets exist in **Canada Central**: `10.101.0.0/16`, `10.102.0.0/16` and `10.103.0.0/16`, each with one `/24` subnet.
+- [ ] Four VMs run with no public IP: `10.101.1.4`, `10.101.1.5`, `10.102.1.4` and `10.103.1.4`.
+- [ ] Three hub peerings show **Connected**, with **receive forwarded traffic** selected on the spoke side only.
+- [ ] FortiGate A can ping all four VMs.
+- [ ] You can sign in to `rw-az102-vm-frontend-1` through the serial console, and you have recorded the VM password.
 
 ## Troubleshooting
 

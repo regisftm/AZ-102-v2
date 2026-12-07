@@ -211,7 +211,7 @@ The Instance tab decides what each FortiGate runs on and how it is licensed. `St
    ![FORTIGATE HA INSTANCE TAB: 3-NIC HA PORT MODE AND FORTIFLEX TOKENS](images/step4.1.b.png)
 
 > [!IMPORTANT]
-> Choose the **3-NIC** HA port mode. The other modes add a fourth interface for management, and `Standard_D2ls_v7` supports at most three network interfaces. The rest of the workshop also assumes that management runs on `port3`.
+> Select the **3-NIC** HA port mode. The other modes add a fourth interface for management, and `Standard_D2ls_v7` supports at most three network interfaces. The rest of the workshop also assumes that management runs on `port3`.
 
 > [!NOTE]
 > Each FortiFlex token is 20 characters long, using only digits and the uppercase letters `A` to `F`. The form rejects any other format. Each token can license only one FortiGate, so enter a different token in each field.
@@ -227,7 +227,7 @@ The Instance tab decides what each FortiGate runs on and how it is licensed. `St
 <details>
 <summary><b>Why an Availability Set?</b></summary>
 
-An Availability Set places the two FortiGates on separate fault and update domains in the same datacentre, so one hardware failure or host update can't stop both. The template's default, **Availability Zones**, places them in different datacentres and protects against a whole-zone outage. Both work with this lab. Production designs in regions with zones usually choose zones.
+An Availability Set places the two FortiGates on separate fault and update domains in the same data centre, so one hardware failure or host update can't stop both. The template's default, **Availability Zones**, places them in different data centres and protects against a whole-zone outage. Both work with this lab. Production designs in regions with zones usually choose zones.
 </details>
 
 ---
@@ -368,7 +368,8 @@ FortiGate Clustering Protocol (FGCP) is the protocol two FortiGates use to form 
 
 3. **Add the HA Status widget:**
    - Choose **+ Add widget**.
-   - Under **System**, select **HA Status** and choose **OK**. Close the **Add Dashboard Widget** pane.
+   - Under **System**, select **HA Status** and choose **OK**.
+   - Close the **Add Dashboard Widget** pane.
    - In the **HA Status** widget, confirm the mode and the role of each unit.
 
    ![HA STATUS WIDGET](images/step7.3.gif)
@@ -495,12 +496,12 @@ You measure the total failover time in Lab 5.
 
 Before moving to Lab 2, confirm:
 
-- [ ] `rw-az102-vnet-hub` (`10.100.0.0/16`) has four subnets: `10.100.1.0/24`, `10.100.2.0/24`, `10.100.3.0/24` and `10.100.4.0/24`, in **Canada Central**
-- [ ] The Internal Load Balancer `rw-az102-internalloadbalancer` has the frontend IP `10.100.2.4`
-- [ ] You can sign in to both FortiGates, which run FortiOS **8.0.3** with three ports each and an **FGVMEL** FortiFlex licence
-- [ ] **HA Status** shows **Active-Passive**, with FortiGate A as **Primary** and FortiGate B as **Secondary**
-- [ ] Configuration made on FortiGate A appears on FortiGate B
-- [ ] You have recorded `<FGT-A-MGMT-IP>`, `<FGT-B-MGMT-IP>` and the FortiGate password
+- [ ] `rw-az102-vnet-hub` (`10.100.0.0/16`) has four subnets: `10.100.1.0/24`, `10.100.2.0/24`, `10.100.3.0/24` and `10.100.4.0/24`, in **Canada Central**.
+- [ ] The Internal Load Balancer `rw-az102-internalloadbalancer` has the frontend IP `10.100.2.4`.
+- [ ] You can sign in to both FortiGates, which run FortiOS **8.0.3** with three ports each and an **FGVMEL** FortiFlex licence.
+- [ ] **HA Status** shows **Active-Passive**, with FortiGate A as **Primary** and FortiGate B as **Secondary**.
+- [ ] Configuration made on FortiGate A appears on FortiGate B.
+- [ ] You have recorded `<FGT-A-MGMT-IP>`, `<FGT-B-MGMT-IP>` and the FortiGate password.
 
 ## Troubleshooting
 

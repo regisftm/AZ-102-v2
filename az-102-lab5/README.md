@@ -148,7 +148,7 @@ To measure a failover, you need traffic flowing through the cluster while it hap
 
 ## Step 5: Stop FortiGate A
 
-Stopping the primary VM is the most direct way to simulate a failure: its heartbeats stop, FortiGate B becomes primary, and the load balancers' health probes move traffic to it. Because the probe runs every 5 seconds and needs 2 failures, the load balancers take several seconds to react, and `hping3` shows a short gap. Each `hping3` probe is a new session, so the gap shows how long new traffic waits. Session pickup helps only sessions that FortiGate doesn't source-NAT, such as east-west traffic. Internet sessions that were open through FortiGate A must start again. Without this test, the first real outage would be Redwood's first proof that failover works.
+Stopping the primary VM is the most direct way to simulate a failure: its heartbeats stop, FortiGate B becomes primary, and the load balancers' health probes move traffic to it. Because the probe runs every 5 seconds and needs 2 failures, the load balancers take several seconds to react, and `hping3` shows a short gap. Each `hping3` probe is a new session, so the gap shows how long new traffic waits. Session pickup helps only sessions that FortiGate doesn't source-NAT, such as east-west traffic. Without this test, the first real outage would be Redwood's first proof that failover works.
 
 1. **Stop the FortiGate A VM:**
    - In the portal, open `rw-az102-rg-hub` and select `rw-az102-fgt-a`.
@@ -268,7 +268,7 @@ The route tables never change: every spoke still sends its traffic to `10.100.2.
 | --- | --- |
 | FortiView shows no data, or no spoke addresses | Set the time range to **1 hour**, generate traffic from every VM, and refresh (Step 1). Check that each policy logs all sessions: in the CLI, `show firewall policy <id>` must include `set logtraffic all` (Lab 4, Steps 4 and 7). |
 | `sudo apt update` fails on the frontend VM | The VM can't reach the Internet. Check `internet_access` and the static routes (Lab 4, Steps 3 and 4). |
-| `hping3` never resumes after FortiGate A stops | On FortiGate B, check **System → HA** shows it as **Primary**. Check that `port1` and `port2` on FortiGate B allow **Probe Response** (Lab 1, Step 7). If FortiGate B lacks Lab 4's policies, the cluster wasn't synchronized before the test (Step 3). |
+| `hping3` never resumes after FortiGate A stops | On FortiGate B, check that **System → HA** shows it as **Primary**. Check that `port1` and `port2` on FortiGate B allow **Probe Response** (Lab 1, Step 7). If FortiGate B lacks Lab 4's policies, the cluster wasn't synchronized before the test (Step 3). |
 | **Insights** still shows FortiGate A as healthy after the failover | Wait up to 10 minutes and refresh. The probe status in the portal updates more slowly than the probe itself (Step 6). |
 | FortiGate A doesn't rejoin the cluster | Check that `rw-az102-fgt-a` shows **Running**, wait 5 minutes, and choose **Refresh** on FortiGate B's **System → HA** page (Step 7). |
 | After the failover, Internet traffic from the spokes fails, but east-west traffic between spokes still works | This matches FortiOS 8.0.3 known issue 1273324: SNAT uses an incorrect IP address after HA failover. Check the [8.0.3 known issues](https://docs.fortinet.com/document/fortigate/8.0.3/fortios-release-notes/236526/known-issues) for its status and any workaround (Step 5). |
@@ -289,7 +289,8 @@ Most of the workshop's resources bill by the hour even when idle: the six VMs, t
 1. **Delete the frontend resource group:**
    - Go to **Resource groups** and select `rw-az102-rg-frontend`.
    - Choose **Delete resource group**.
-   - In the confirmation pane, enter `rw-az102-rg-frontend` and choose **Delete**. <!-- TODO: verify the confirmation pane labels (and whether it offers a force-delete option for VMs) -->
+   - In the confirmation pane, enter `rw-az102-rg-frontend` and choose **Delete**.
+   - In the **Delete confirmation** box, choose **Delete**.
 
 2. **Delete the backend and database resource groups:**
    - Repeat sub-step 1 for `rw-az102-rg-backend` and `rw-az102-rg-database`. You can delete all three spoke groups at the same time.
@@ -297,7 +298,7 @@ Most of the workshop's resources bill by the hour even when idle: the six VMs, t
 
 3. **Delete the hub resource group:**
    - Repeat sub-step 1 for `rw-az102-rg-hub`. This deletes both FortiGates, both load balancers, the three public IPs and the hub VNet.
-   - You delete the hub last because the spokes' peerings and routes point into it. <!-- TODO: verify whether an existing peering blocks deleting a VNet (deleting the spokes first is the safe order either way) -->
+   - Delete the hub last, so the workload VMs go before the firewalls they route through. Azure doesn't require this order.
 
 4. **Confirm nothing is left:**
    - Go to **Resource groups** and enter `rw-az102` in the filter box.
@@ -308,7 +309,7 @@ Most of the workshop's resources bill by the hour even when idle: the six VMs, t
 > Azure enables Network Watcher automatically when you create a VNet, in a resource group named `NetworkWatcherRG`. It isn't part of the workshop's naming, so the filter doesn't show it. Network Watcher adds no charge on its own, so you can leave it or delete it.
 
 5. **Optional, FortiFlex:**
-   - Tell your instructor that you've finished, so the two FortiFlex tokens can be stopped. FortiFlex points are billed by Fortinet, not Azure. <!-- TODO: verify whether FortiFlex stops consuming points automatically when the FortiGate VM is deleted -->
+   - Tell your instructor that you've finished, so the two FortiFlex tokens can be stopped. FortiFlex points are billed by Fortinet, not Azure.
 
 ---
 
@@ -327,7 +328,6 @@ Redwood now has a security hub that inspects every flow between its tiers and to
 **Where to go next:**
 
 - **AZ-103:** FortiGate HA in Active-Active mode, with FortiAnalyzer and FortiManager on Azure
-- **Security profiles:** add IPS, web filtering and application control to `internet_access` to inspect content, not just connections
-- **FortiGate Administrator** training (formerly NSE 4) for a deeper look at FortiOS <!-- TODO: verify the current name of Fortinet's FortiGate administrator course -->
+- **FortiOS Administrator** training (NSE 4), for a deeper look at FortiOS
 
 **Congratulations!**

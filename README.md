@@ -13,14 +13,14 @@ You are the engineer building that environment. Each lab is one stage of the pro
 <details>
 <summary><b>Why FortiGate HA on Azure?</b></summary>
 
-- **No single point of failure:** two FortiGates share one configuration, and Azure load balancers send traffic to whichever unit is primary
-- **One inspection point for every VNet:** a hub-and-spoke design lets one cluster inspect Internet traffic and traffic between spokes
-- **Full next-generation firewall (NGFW):** IPS, application control, web filtering and FortiGuard services, with the same policies and logs as on-premises
+- **No single point of failure:** two FortiGates share one configuration, and Azure load balancers send traffic to whichever unit is primary.
+- **One inspection point for every VNet:** a hub-and-spoke design lets one cluster inspect Internet traffic and traffic between spokes.
+- **Full next-generation firewall (NGFW):** IPS, application control, web filtering and FortiGuard services, with the same policies and logs as on-premises.
 </details>
 
 ---
 
-**Duration:** ~3 hours, plus clean-up <!-- TODO: verify how long clean-up takes (resource group deletion) -->  
+**Duration:** ~3 hours, plus clean-up (10 min.)  
 **Audience:** Network and security engineers who completed AZ-101, or who have equivalent hands-on experience with FortiGate and Azure networking.
 
 ## Reference Architecture
@@ -67,19 +67,23 @@ Do these checks before the workshop starts. A quota increase can take one to two
 
 4. **Check your quotas:**
    - In the search bar, type `Quotas` and choose **Quotas**.
-   - Choose **Compute → My quotas**, and filter the region to **Canada Central**.
+   - Choose **Compute**, and filter the region to **Canada Central**.
    - Confirm that you have at least the free quota in this table:
 
      | Quota | Needed | Used by |
      | --- | --- | --- |
      | Total Regional vCPUs | 12 | All VMs |
-     | Standard Dlsv7 Family vCPUs <!-- TODO: verify exact quota family label --> | 4 | 2 FortiGates (`Standard_D2ls_v7`, 2 vCPUs each) |
-     | Standard Basv2 Family vCPUs <!-- TODO: verify exact quota family label --> | 8 | 4 spoke VMs (`Standard_B2ats_v2`, 2 vCPUs each) |
-     | Public IP Addresses - Standard <!-- TODO: verify exact quota label and whether it is listed under Compute or Networking --> | 3 | The load balancer and the two FortiGate management IPs |
+     | Standard Dlsv7 Family vCPUs | 4 | 2 FortiGates (`Standard_D2ls_v7`, 2 vCPUs each) |
+     | Standard Basv2 Family vCPUs | 8 | 4 spoke VMs (`Standard_B2ats_v2`, 2 vCPUs each) |
 
-   - If a quota is too low, select it and request an increase.
-     <!-- TODO: verify the label of the quota increase action on the My quotas page -->
-     <!-- TODO: verify screenshot to capture: My quotas filtered to Canada Central (source prep screenshot shows the old Dalv6/BS families) -->
+   - In the **Provider** filter, select **Networking**. Confirm that the region filter still shows **Canada Central**.
+   - Confirm that you have at least the free quota in this table:
+
+     | Quota | Needed | Used by |
+     | --- | --- | --- |
+     | Public IP Addresses - Standard | 3 | The External Load Balancer (`rw-az102-fgt-pip`) and the two FortiGate management IPs (`rw-az102-fgt-a-mgmt-pip`, `rw-az102-fgt-b-mgmt-pip`) |
+
+   - If a quota is too low, select it and choose **Request adjustment**. This opens a new support request to increase the quota.
 
 </details>
 
